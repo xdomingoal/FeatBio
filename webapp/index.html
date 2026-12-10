@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FeatBio · human metabolism</title>
+<meta name="description" content="FeatBio: pathway and feature enrichment for human metabolism (Human-GEM, Recon3D, BiGG).">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container-custom">
+    <a href="index.html" class="site-logo">
+      <img class="logo-icon" src="assets/logo.svg" alt="">
+      <span class="logo-text">FeatBio</span>
+    </a>
+    <nav class="main-nav"><a href="index.html" class="active" aria-current="page">Home</a><a href="pathway-enrichment.html">Pathway enrichment</a><a href="feature-enrichment.html">Feature Enrichment</a><a href="tutorial.html">Tutorial</a><a href="about.html">About</a></nav>
+  </div>
+</header>
+
+<main class="site-main">
+<section class="hero container-custom">
+  <div class="hero-left">
+    <span class="hero-subtitle">The FeatBio webapp</span>
+    <h1 class="hero-title">Pathway and feature enrichment <span class="hero-normal">for</span> <span class="hero-grey">human metabolism</span></h1>
+    <p class="hero-description">
+      FeatBio maps your metabolites and genes onto the genome-scale model of human metabolism, Human-GEM,
+      cross-referenced to Recon3D, BiGG, KEGG, HMDB and ChEBI. Explore enriched pathways on automatically drawn
+      pathway maps and reaction networks, and find the hubs closest to your dysregulated features.
+      For untargeted LC-MS data, it annotates your features and ranks the candidates of each metabolite.
+    </p>
+    <div class="hero-buttons">
+      <a href="pathway-enrichment.html" class="btn-primary">Pathway enrichment</a>
+      <a href="feature-enrichment.html" class="btn-secondary">Feature enrichment</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <svg class="hero-svg" viewBox="0 0 500 500" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <circle cx="220" cy="250" r="150" stroke="#1e40af" stroke-width="14" class="glow-blue"/>
+      <circle cx="220" cy="100" r="22" fill="#050505" stroke="#22d3ee" stroke-width="10" class="glow-cyan"/>
+      <circle cx="350" cy="325" r="22" fill="#050505" stroke="#22d3ee" stroke-width="10" class="glow-cyan"/>
+      <circle cx="90" cy="325" r="22" fill="#050505" stroke="#22d3ee" stroke-width="10" opacity=".85"/>
+      <path d="M350 325 L440 390 M350 325 L455 290" stroke="#22d3ee" stroke-width="9" stroke-linecap="round" opacity=".7"/>
+      <path d="M220 100 L300 40" stroke="#3b82f6" stroke-width="9" stroke-linecap="round" opacity=".7"/>
+      <circle cx="440" cy="390" r="12" fill="#22d3ee" opacity=".8" class="glow-cyan"/>
+      <circle cx="455" cy="290" r="9" fill="#38bdf8" opacity=".7"/>
+      <circle cx="300" cy="40" r="10" fill="#3b82f6" opacity=".7"/>
+      <circle cx="470" cy="340" r="5" fill="#60a5fa" opacity=".5"/>
+      <circle cx="405" cy="430" r="6" fill="#3b82f6" opacity=".6"/>
+    </svg>
+  </div>
+</section>
+
+<section class="stats container-custom">
+  <h2>Database statistics</h2>
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-title">Reactions</div><div class="stat-value" data-stat="reactions">…</div></div>
+    <div class="stat-card"><div class="stat-title">Metabolites</div><div class="stat-value" data-stat="metabolites">…</div></div>
+    <div class="stat-card"><div class="stat-title">Genes</div><div class="stat-value" data-stat="genes">…</div></div>
+    <div class="stat-card"><div class="stat-title">Pathway maps</div><div class="stat-value" data-stat="maps">…</div></div>
+  </div>
+</section>
+</main>
+
+<footer class="site-footer">
+  <div class="container-custom">
+    <div class="footer-top">
+      <div class="footer-text">
+        <p>Universitat Rovira i Virgili &amp; EURECAT – Technology Centre of Catalonia</p>
+        <p><strong>This research has been funded by the project PID2024-159303OB-I00.</strong></p>
+        <p><em>This website is currently a temporary testing/prototype environment.</em></p>
+      </div>
+    </div>
+    <div class="footer-funding-logos"><a href="https://www.urv.cat/" target="_blank" rel="noopener"><img src="assets/img/urv_logo.png" alt="Universitat Rovira i Virgili"></a><a href="https://www.eurecat.org/" target="_blank" rel="noopener"><img src="assets/img/eurecat_logo.png" alt="EURECAT"></a><a href="https://metsyslab.com/" target="_blank" rel="noopener"><img src="assets/img/metsyslab_logo.png" alt="MetSysLab"></a><a href="https://www.ciencia.gob.es/" target="_blank" rel="noopener"><img src="assets/img/miciu_logo.jpg" alt="MICIU"></a></div>
+    <div class="footer-links"><a href="cookies.html">Cookies Policy</a></div>
+  </div>
+</footer>
+<script src="assets/stats.js"></script>
+<script>
+// old links to the dashboard (index.html#pw=…) now open the Pathway enrichment page
+if(/(^#|&)pw=/.test(location.hash)) location.replace("pathway-enrichment.html"+location.hash);
+</script>
+</body>
+</html>

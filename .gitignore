@@ -1,0 +1,12 @@
+# local material that is not part of the published project
+/archive/
+/Dropped data (by User)/
+/modules/output/
+/.claude/
+*.docx
+Screenshot *
+# system files
+.DS_Store
+~$*
+__pycache__/
+node_modules/

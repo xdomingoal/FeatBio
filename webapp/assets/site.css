@@ -1,0 +1,94 @@
+/* FeatBio site pages: same structure and look as MZ2Struct DB (dark, Inter, header nav, hero, centred footer with logos).
+   Inter is self-hosted (SIL Open Font License), so no request goes to a third party. */
+@font-face{font-family:'Inter';font-style:normal;font-weight:300 700;font-display:swap;src:url(inter-latin.woff2) format('woff2')}
+
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;font-size:18px}
+body{font-family:'Inter',sans-serif;background:#050505;color:#a1a1aa;min-height:100vh;display:flex;flex-direction:column;
+  background-size:80px 80px;
+  background-image:linear-gradient(to right,rgba(255,255,255,.02) 1px,transparent 1px),linear-gradient(to bottom,rgba(255,255,255,.02) 1px,transparent 1px)}
+a{text-decoration:none;color:#60a5fa}
+a:hover{color:#93c5fd}
+
+.container-custom{max-width:1280px;width:100%;margin:auto;padding-left:24px;padding-right:24px}
+.site-main{flex:1}
+
+/* header */
+.site-header{padding-top:24px;padding-bottom:24px}
+.site-header .container-custom{display:flex;justify-content:space-between;align-items:center}
+.site-logo{display:flex;align-items:center;gap:14px}
+.logo-icon{width:28px;height:28px}
+.logo-text{color:white;font-size:1.15rem;font-weight:700;letter-spacing:-.02em}
+.main-nav{display:flex;gap:34px}
+.main-nav a{color:#a1a1aa;font-size:.95rem;font-weight:500;transition:.2s}
+.main-nav a:hover,.main-nav a.active{color:white}
+
+/* hero */
+.hero{min-height:72vh;display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
+.hero-left{max-width:640px}
+.hero-subtitle{color:#71717a;font-size:.75rem;text-transform:uppercase;letter-spacing:2px;font-weight:600}
+.hero-title{margin-top:18px;color:white;font-size:5rem;line-height:1;font-weight:700;letter-spacing:-3px}
+.hero-title span{display:block}
+.hero-normal{color:#cfcfcf;font-weight:400}
+.hero-grey{color:#71717a}
+.hero-description{margin-top:28px;color:#a1a1aa;line-height:1.8;font-size:1.05rem}
+.hero-buttons{margin-top:42px;display:flex;gap:18px;flex-wrap:wrap}
+.btn-primary{display:inline-block;background:white;color:black;border-radius:999px;padding:14px 28px;font-weight:600;transition:.2s}
+.btn-primary:hover{background:#e4e4e7;color:black}
+.btn-secondary{display:inline-block;border:1px solid #27272a;color:white;border-radius:999px;padding:14px 28px;transition:.2s}
+.btn-secondary:hover{background:#18181b;color:white}
+.hero-right{display:flex;justify-content:center}
+.hero-svg{width:100%;max-width:460px;height:auto}
+.glow-blue{filter:drop-shadow(0 0 25px rgba(59,130,246,.6))}
+.glow-cyan{filter:drop-shadow(0 0 35px rgba(34,211,238,.7))}
+
+/* stats */
+.stats{margin-top:40px}
+.stats h2{color:white;font-size:2rem;margin-bottom:25px}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
+.stat-card{background:#09090b;border:1px solid #18181b;border-radius:16px;padding:30px}
+.stat-title{color:#71717a;font-size:.8rem;text-transform:uppercase;letter-spacing:1px}
+.stat-value{margin-top:12px;color:white;font-size:2.6rem;font-weight:700}
+
+/* content pages (tutorial, about, cookies, feature enrichment) */
+.page{max-width:900px;padding-top:30px;padding-bottom:40px}
+.page h1{color:white;font-size:2.6rem;letter-spacing:-1px;line-height:1.1;margin-bottom:10px}
+.page .lead{color:#a1a1aa;font-size:1.05rem;line-height:1.8;margin-bottom:30px}
+.page h2{color:white;font-size:1.35rem;margin:38px 0 12px;letter-spacing:-.3px}
+.page h3{color:#e4e4e7;font-size:1rem;margin:22px 0 8px}
+.page p,.page li{line-height:1.75;font-size:.95rem}
+.page p{margin-bottom:12px}
+.page ul,.page ol{padding-left:22px;margin-bottom:14px}
+.page li{margin-bottom:6px}
+.page strong{color:#e4e4e7}
+.page code{white-space:nowrap;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.85em;background:#18181b;border:1px solid #27272a;border-radius:6px;padding:1px 6px;color:#e4e4e7}
+.page .card{background:#09090b;border:1px solid #18181b;border-radius:16px;padding:24px 28px;margin:18px 0}
+.page table{border-collapse:collapse;width:100%;font-size:.88rem;margin:10px 0 16px}
+.page th,.page td{text-align:left;padding:8px 10px;border-bottom:1px solid #27272a;vertical-align:top}
+.page th{color:#e4e4e7;font-weight:600}
+.page .muted{color:#71717a;font-size:.85rem}
+.badge-soon{display:inline-block;font-size:.7rem;text-transform:uppercase;letter-spacing:1.5px;font-weight:600;color:#22d3ee;border:1px solid #164e63;border-radius:999px;padding:4px 12px;margin-bottom:18px}
+
+/* footer */
+.site-footer{margin-top:80px;border-top:1px solid #18181b;background:rgba(0,0,0,.45)}
+.site-footer .container-custom{padding:40px 24px}
+.footer-top{margin-bottom:35px}
+.footer-text{width:100%;text-align:center;color:#71717a;font-size:.78rem;line-height:1.6}
+.footer-text p{margin:0 0 .8rem}
+.footer-funding-logos{display:flex;justify-content:center;align-items:center;gap:40px;flex-wrap:nowrap;overflow-x:auto;width:100%}
+.footer-funding-logos a{flex:0 0 auto}
+.footer-funding-logos img{height:90px;width:auto;max-width:280px;object-fit:contain;transition:transform .2s}
+.footer-funding-logos a:hover img{transform:scale(1.05)}
+.footer-links{margin-top:28px;text-align:center;font-size:.78rem}
+.footer-links a{color:#a1a1aa}
+.footer-links a:hover{color:white}
+
+@media (max-width:900px){
+  .hero{grid-template-columns:1fr;text-align:center}
+  .hero-left{max-width:100%}
+  .hero-buttons{justify-content:center}
+  .hero-title{font-size:3.4rem}
+  .main-nav{gap:18px;flex-wrap:wrap;justify-content:flex-end}
+  .footer-funding-logos{gap:24px}
+  .footer-funding-logos img{height:75px;max-width:220px}
+}

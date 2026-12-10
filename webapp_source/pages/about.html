@@ -1,0 +1,35 @@
+<!-- title: About · FeatBio | nav: about | out: about.html -->
+<section class="page container-custom">
+  <h1>About</h1>
+  <p class="lead">FeatBio is a web application for interpreting metabolomics and transcriptomics / proteomics results in the context of human metabolism.
+  It is developed by MetSysLab at Universitat Rovira i Virgili and EURECAT – Technology Centre of Catalonia.</p>
+
+  <h2>What it does</h2>
+  <ul>
+    <li>Maps metabolite and gene / protein identifiers from many databases onto the Human-GEM genome-scale model.</li>
+    <li>Tests every pathway for enrichment and draws each one as an automatic pathway map and a reaction network.</li>
+    <li>Ranks network hubs by their closeness to your dysregulated features.</li>
+    <li>Annotates untargeted LC-MS features (isotopes, adducts, in-source fragments, correlations), matches them to metabolites by m/z, and ranks the candidate features of each metabolite with the reaction network.</li>
+  </ul>
+  <p>All analysis runs in your browser; no data you enter is sent to a server.</p>
+
+  <h2>Licence</h2>
+  <p>FeatBio is licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>: free to use, share and adapt for non-commercial purposes, with attribution. The third-party resources below keep their own licences.</p>
+
+  <h2>Data sources and licences</h2>
+  <table>
+    <tr><th>Resource</th><th>Use</th><th>Licence / terms</th></tr>
+    <tr><td><a href="https://github.com/SysBioChalmers/Human-GEM" target="_blank" rel="noopener">Human-GEM</a> <span data-stat="version">…</span> (Robinson et al. 2020, <em>Sci Signal</em> 13:eaaz1482)</td><td>Reactions, metabolites, genes, subsystems and identifier cross-references. Modified: subsystems merged and split into <span data-stat="maps">…</span> pathway maps, cofactors separated, neutral masses computed</td><td><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></td></tr>
+    <tr><td>BiGG Models (King et al. 2016, <em>Nucleic Acids Res</em>)</td><td>Identifiers (from Human-GEM) and outbound links; no BiGG files are used</td><td>Distributed within Human-GEM</td></tr>
+    <tr><td>Recon3D (Brunk et al. 2018, <em>Nat Biotechnol</em>)</td><td>Identifiers (from Human-GEM); no Recon3D files are used</td><td>Distributed within Human-GEM</td></tr>
+    <tr><td>KEGG, HMDB, ChEBI, PubChem, MetaNetX, UniProt, Ensembl, NCBI Gene</td><td>Identifiers (from Human-GEM) and outbound links</td><td>Distributed within Human-GEM; the linked sites have their own terms</td></tr>
+    <tr><td>Nash et al. 2024, <em>Anal Chem</em> 96:10935</td><td>Formulas of the mass differences used in the feature annotation; masses recomputed</td><td>Cited as source</td></tr>
+  </table>
+  <p>The pathway map layout (orthogonal grid with circular cycles) is computed by FeatBio from Human-GEM; it does not reuse drawings from other resources. Fonts: Inter (SIL Open Font License).</p>
+
+  <h2>Funding</h2>
+  <p>This research has been funded by the project PID2024-159303OB-I00.</p>
+
+  <h2>Status</h2>
+  <p>This website is currently a temporary testing/prototype environment.</p>
+</section>

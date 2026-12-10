@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pathway enrichment · FeatBio</title>
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<style>
+@font-face{font-family:'Inter';font-style:normal;font-weight:300 700;font-display:swap;src:url(assets/inter-latin.woff2) format('woff2')}
+:root{
+  --bg:#f7f7f5;--panel:#fff;--ink:#1d1d1f;--muted:#6b6b70;--line:#e2e2df;--accent:#2f5bd3;--canvas:#fff;
+  --rel:#7a7a80;--unrel:#d9d9dc;--unrelTxt:#b4b4ba;--up:#c8372d;--down:#2563c9;--neutral:#efefef;--hl:#fff4d6;
+  --met:#d9dce1;--metStroke:#9aa0a8;--edge:#b9bdc4;--rxn:#8a8f98;--hovBg:#dde7ff;--hovGlow:#6f93ff;--sel:#f2c200;--selBg:#fff0a0;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme=light]){
+  --bg:#141416;--panel:#1d1d20;--ink:#ececee;--muted:#9a9aa2;--line:#2e2e33;--accent:#7b9cff;--canvas:#18191c;
+  --rel:#9a9aa2;--unrel:#38383d;--unrelTxt:#55555c;--up:#ff6b5e;--down:#5c9dff;--neutral:#2c2c30;--hl:#3a3120;
+  --met:#3a3d43;--metStroke:#6c727c;--edge:#4a4e56;--rxn:#7c818a;--hovBg:#2b3760;--hovGlow:#7b9cff;--sel:#f5c400;--selBg:#5a4800;
+}}
+:root[data-theme=dark]{
+  --bg:#141416;--panel:#1d1d20;--ink:#ececee;--muted:#9a9aa2;--line:#2e2e33;--accent:#7b9cff;--canvas:#18191c;
+  --rel:#9a9aa2;--unrel:#38383d;--unrelTxt:#55555c;--up:#ff6b5e;--down:#5c9dff;--neutral:#2c2c30;--hl:#3a3120;
+  --met:#3a3d43;--metStroke:#6c727c;--edge:#4a4e56;--rxn:#7c818a;--hovBg:#2b3760;--hovGlow:#7b9cff;--sel:#f5c400;--selBg:#5a4800;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font:14px/1.45 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);display:flex;flex-direction:column}
+/* site header and footer: same as the FeatBio pages (always dark) */
+.site-header{display:flex;align-items:center;gap:28px;padding:10px 20px;background:#050505;border-bottom:1px solid #18181b}
+.site-logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.site-logo img{width:24px;height:24px}
+.site-logo span{color:#fff;font-size:16px;font-weight:700;letter-spacing:-.02em}
+.main-nav{display:flex;gap:26px;flex:1;flex-wrap:wrap}
+.main-nav a{color:#a1a1aa;font-size:14px;font-weight:500;text-decoration:none;transition:.2s}
+.main-nav a:hover,.main-nav a.active{color:#fff;text-decoration:none}
+.site-header .themeBtn{color:#e4e4e7;background:transparent;border-color:#27272a}
+.site-header .themeBtn:hover{background:#18181b}
+.site-footer{background:#050505;border-top:1px solid #18181b;padding:8px 20px;display:flex;align-items:center;justify-content:center;gap:28px;flex-wrap:wrap}
+.site-footer p{margin:0;color:#71717a;font-size:11.5px;font-weight:600}
+.footer-funding-logos{display:flex;align-items:center;gap:20px}
+.footer-funding-logos img{height:45px;width:auto;max-width:140px;object-fit:contain;transition:transform .2s;display:block}
+.footer-funding-logos a:hover img{transform:scale(1.05)}
+.sub{color:var(--muted);font-size:11px;margin-top:8px}
+.wrap{flex:1;display:grid;grid-template-columns:330px 1fr;min-height:0}
+aside{border-right:1px solid var(--line);background:var(--panel);padding:14px;overflow:auto;display:flex;flex-direction:column;gap:4px}
+aside h2{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:12px 0 4px;font-weight:600}
+aside h2:first-child{margin-top:0}
+textarea{width:100%;height:130px;font:12.5px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);resize:vertical}
+button{font:inherit;font-size:13px;padding:5px 11px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.hint{font-size:11.5px;color:var(--muted)}
+.chips{display:flex;flex-direction:column;gap:3px;max-height:190px;overflow:auto}
+.chip{display:flex;align-items:center;gap:8px;font-size:12px;padding:4px 8px;border-radius:6px;background:var(--bg);border:1px solid var(--line)}
+.chip .v{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--muted)}
+.chip.bad{color:var(--muted);border-style:dashed}
+.sw{width:11px;height:11px;border-radius:50%;flex:none}
+.ln{width:20px;height:6px;border-radius:3px;flex:none}
+input[type=search],select{padding:5px 9px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit;font-size:13px}
+#pwSearch{width:100%}
+#pwList{flex:1;min-height:220px;overflow:auto;border:1px solid var(--line);border-radius:6px}
+.cat{font-size:11px;font-weight:650;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:8px 10px 3px;background:var(--panel);position:sticky;top:0}
+.pw{display:flex;gap:6px;align-items:baseline;padding:4px 10px;font-size:12.5px;cursor:pointer;border-left:3px solid transparent}
+.pw:hover{background:var(--bg)}
+.pw.sel{background:var(--hl);border-left-color:var(--accent)}
+.pw .n{margin-left:auto;color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.badge{font-size:10.5px;font-weight:700;padding:0 6px;border-radius:9px;background:var(--up);color:#fff}
+.badge.g{background:#8a5a00}
+label.tog{display:flex;align-items:center;gap:5px;font-size:13px;cursor:pointer;white-space:nowrap}
+main{display:flex;flex-direction:column;min-width:0;min-height:0}
+nav.tabs{display:flex;gap:2px;padding:6px 14px 0;border-bottom:1px solid var(--line);background:var(--panel);flex-wrap:wrap}
+nav.tabs button{border:none;border-bottom:2px solid transparent;border-radius:0;background:none;padding:8px 12px;color:var(--muted);font-weight:550}
+nav.tabs button.on{color:var(--ink);border-bottom-color:var(--accent)}
+.pwTitle{padding:10px 16px 0;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.pwTitle b{font-size:15px}
+section.tab{display:none;flex:1;padding:10px 16px 14px;min-height:0}
+section.tab.on{display:flex;flex-direction:column;gap:8px}
+.toolbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:13px}
+.stage{position:relative;flex:1;min-height:520px;border:1px solid var(--line);border-radius:8px;background:var(--canvas);overflow:hidden}
+.stage svg{width:100%;height:100%;display:block;cursor:grab}
+/* ---- Recon / Escher-style map ---- */
+.seg{fill:none;stroke-linecap:round}
+.seg.unrel{stroke:var(--unrel);stroke-width:8}
+.seg.rel{stroke:var(--rel);stroke-width:9}
+.seg.dys{stroke-width:17}
+.seg.tr{stroke-dasharray:18 12}
+.seg.cof{stroke-width:5}
+.rl .nrx{font-size:calc(19px*var(--fs,1));font-weight:400;font-style:normal}
+.arrow.unrel{fill:var(--unrel)} .arrow.rel{fill:var(--rel)}
+#emap text{paint-order:stroke;stroke:var(--canvas);stroke-width:7px;stroke-linejoin:round}
+.rl{font:italic 700 calc(26px*var(--fs,1)) -apple-system,Helvetica,sans-serif}
+.rl.unrel{fill:var(--unrelTxt)} .rl.rel{fill:var(--rel)} .rl.dys{font-size:calc(30px*var(--fs,1))}
+.ml{font:600 calc(20px*var(--fs,1)) -apple-system,Helvetica,sans-serif}
+.ml.sec{font-size:calc(14px*var(--fs,1));font-weight:500}
+.ml.unrel{fill:var(--unrelTxt)} .ml.rel{fill:var(--ink)} .ml.dys{font-size:calc(25px*var(--fs,1));font-weight:800;fill:var(--ink)}
+.ml tspan.comp{font-weight:400;font-size:.72em;fill:var(--muted)}
+.emet{stroke-width:2.5}
+.emet.unrel{fill:var(--unrel);stroke:var(--unrel)} .emet.rel{fill:var(--rel);stroke:var(--rel)} .emet.dys{stroke:var(--ink);stroke-width:5}
+#emap [data-g],#emap [data-m]{cursor:pointer}
+.seg{pointer-events:stroke}
+#emap.dim .unrel{opacity:.22}
+#emap.dim .sel .unrel,#emap.dim .unrel.sel{opacity:1}
+/* hover: gentle glow on shapes, tinted halo behind labels */
+#emap .hov .seg,#emap .hov circle{filter:drop-shadow(0 0 5px var(--hovGlow))}
+#emap text.hov{stroke:var(--hovBg);stroke-width:12px}
+/* click: the node, its edges and its neighbours in yellow */
+#emap .sel .seg{stroke:var(--sel)!important}
+#emap .sel .arrow{fill:var(--sel)!important}
+#emap g.sel circle.emet{stroke:var(--sel);stroke-width:8}
+#emap text.sel{stroke:var(--selBg);stroke-width:12px}
+#net,#hubNet{--fs:1}
+#t-hubs{overflow:auto}
+#hubNet text{font-size:calc(12px*var(--fs,1));fill:var(--ink);paint-order:stroke;stroke:var(--canvas);stroke-width:3px}
+#hubNet g[data-h]{cursor:pointer}
+#hubNet g[data-h]:hover circle,#hubNet g[data-h]:hover rect{filter:drop-shadow(0 0 4px var(--hovGlow))}
+#hubNet g[data-h]:hover text{stroke:var(--hovBg);stroke-width:5px}
+.bars .brow{cursor:pointer}.bars .brow .bg{fill:transparent}.bars .brow:hover .bg{fill:var(--hovBg)}.bars .brow.on .bg{fill:var(--hl)}
+#net g[data-n]:hover circle,#net g[data-n]:hover rect{filter:drop-shadow(0 0 4px var(--hovGlow))}
+#net g[data-n]:hover text{stroke:var(--hovBg);stroke-width:5px}
+#net line:hover{stroke:var(--accent);stroke-width:3}
+.tl{font:italic 700 60px -apple-system,Helvetica,sans-serif;fill:var(--muted);opacity:.45}
+.legendBox{position:absolute;left:10px;bottom:10px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 11px;font-size:11.5px;color:var(--muted);max-width:330px}
+.legendBox .g{display:grid;grid-template-columns:24px 1fr;gap:4px 8px;align-items:center}
+.legendBox.collapsed .g,.legendBox.collapsed .scale,.legendBox.collapsed .scaleLbl{display:none}
+.scale{height:9px;border-radius:5px;margin:2px 0}
+.scaleLbl{display:flex;justify-content:space-between;font-size:10.5px;margin-bottom:6px}
+#net text{font-size:calc(12px*var(--fs,1));fill:var(--ink);paint-order:stroke;stroke:var(--canvas);stroke-width:3px}
+#net g[data-n]{cursor:pointer}
+.detail{position:absolute;right:10px;top:10px;width:330px;max-height:calc(100% - 20px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;font-size:12.5px;display:none;box-shadow:0 4px 18px rgba(0,0,0,.08);z-index:3}
+.detail h3{margin:0 0 4px;font-size:14px}
+.detail .x{float:right;border:none;background:none;font-size:16px;padding:0 4px}
+.detail dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:8px 0}
+.detail dt{color:var(--muted)}.detail dd{margin:0;word-break:break-word}
+.detail ul{padding-left:16px;margin:4px 0}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+.note{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;margin-top:6px;color:var(--muted)}
+.tablewrap{overflow:auto;flex:1;border-radius:8px;border:1px solid var(--line);background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th,td{text-align:left;padding:5px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+th{position:sticky;top:0;background:var(--panel);font-weight:600;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.04em;cursor:pointer;user-select:none;z-index:1}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+tr.hl td{background:var(--hl)}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px}
+.tag{display:inline-block;font-size:10.5px;padding:0 6px;border-radius:9px;border:1px solid var(--line);color:var(--muted);margin-right:3px}
+.fc{font-weight:650;font-variant-numeric:tabular-nums}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px}
+.card h3{margin:0 0 2px;font-size:14px}
+.bars text{font-size:11.5px;fill:var(--ink)} .bars .lbl{fill:var(--muted)}
+.kpis{display:flex;gap:8px;flex-wrap:wrap}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 12px}
+.kpi b{display:block;font-size:18px;font-variant-numeric:tabular-nums}
+.kpi span{font-size:11px;color:var(--muted)}
+button.tbtn.on{background:var(--hovBg);border-color:var(--accent);color:var(--accent);font-weight:600}
+.barsWrap{max-height:540px;overflow:auto;margin-top:6px}
+.themeBtn{width:36px;height:36px;padding:0;border-radius:50%;display:grid;place-items:center;color:var(--ink)}
+.themeBtn:hover{background:var(--hovBg)}
+.themeBtn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fsz{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.fsz button{border:none;border-radius:0;padding:2px 9px;line-height:1.3;font-weight:600}
+.fsz button.big{font-size:16px}.fsz button.small{font-size:11.5px}
+.fsz span{width:1px;align-self:stretch;background:var(--line)}
+</style>
+</head>
+<body>
+<header class="site-header">
+  <a href="index.html" class="site-logo"><img src="assets/logo.svg" alt=""><span>FeatBio</span></a>
+  <nav class="main-nav"><a href="index.html">Home</a><a href="pathway-enrichment.html" class="active" aria-current="page">Pathway enrichment</a><a href="feature-enrichment.html">Feature Enrichment</a><a href="tutorial.html">Tutorial</a><a href="about.html">About</a></nav>
+  <button id="theme" class="themeBtn" aria-label="Switch light / dark mode"></button>
+</header>
+<div class="wrap">
+<aside>
+  <h2>Your identifiers</h2>
+  <textarea id="input" spellcheck="false"></textarea>
+  <div class="hint">One per line: identifier, optionally followed by a value (log2FC) after a tab, comma or space. Metabolites: Human-GEM (MAM…), BiGG/Recon3D, KEGG, HMDB, ChEBI, PubChem, MetaNetX or name; add <code>[m]</code> / <code>_m</code> for one compartment. Genes/proteins: symbol, Ensembl, UniProt or Entrez. Or upload / drop a .txt, .tsv or .csv file with the same structure.</div>
+  <div class="row" style="margin-top:6px"><button class="primary" id="apply">Highlight</button><button id="upload" title="Text, TSV or CSV file with the same structure: identifier, optional value">Upload file…</button><button id="demo">Load demo</button><button id="clear">Clear</button><input type="file" id="fileIn" accept=".txt,.tsv,.csv,.tab,text/plain,text/csv,text/tab-separated-values" hidden></div>
+  <h2>Matched</h2>
+  <div class="chips" id="chips"></div>
+  <h2>Pathways <span id="pwCount" class="hint"></span></h2>
+  <input type="search" id="pwSearch" placeholder="Search pathways, metabolites, genes…">
+  <label class="tog" style="margin:4px 0"><input type="checkbox" id="pwHitsOnly"> Only pathways with hits</label>
+  <div class="hint"><span class="badge">n</span> metabolite hits · <span class="badge g">n</span> gene hits · grey = reactions</div>
+  <div id="pwList"></div>
+  <div class="sub" id="srcline"></div>
+</aside>
+<main>
+  <nav class="tabs" id="tabs">
+    <button data-t="overview">Pathways overview</button>
+    <button data-t="map" class="on">Pathway map</button>
+    <button data-t="network">Reaction network</button>
+    <button data-t="hubs">Hubs</button>
+    <button data-t="nodes">Metabolites</button>
+    <button data-t="reactions">Reactions</button>
+    <button data-t="genes">Genes / proteins</button>
+  </nav>
+  <div class="pwTitle" id="pwTitle"></div>
+
+  <section class="tab" id="t-overview">
+    <div class="toolbar"><input type="search" id="qOv" placeholder="Filter pathways…"><span class="hint">Enrichment: one-sided hypergeometric test of your metabolites (compartments merged, cofactors excluded) and genes against all pathway maps; not corrected for multiple testing. Click a row to open its map.</span></div>
+    <div class="tablewrap"><table id="tblOv"></table></div>
+  </section>
+
+  <section class="tab on" id="t-map">
+    <div class="toolbar">
+      <label class="tog">Node spacing <select id="mapSp"><option value="1">1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="1.75" selected>1.75×</option><option value="2">2×</option></select></label>
+      <button id="mapAll" class="tbtn" aria-pressed="false" title="Show the whole pathway instead of zooming to your hits (kept when switching pathway)">Whole map</button>
+      <span class="fsz" title="Text size"><button class="big" data-fs="1" data-for="map">A+</button><span></span><button class="small" data-fs="-1" data-for="map">A−</button></span>
+      <label class="tog"><input type="checkbox" id="mapCof"> Cofactors</label>
+      <label class="tog"><input type="checkbox" id="mapTr" checked> Linked transport</label>
+      <label class="tog"><input type="checkbox" id="mapDim"> Dim unrelated</label>
+      <label class="tog"><input type="checkbox" id="mapNb" checked> Highlight neighbours</label>
+    </div>
+    <div class="stage" id="mapStage">
+      <svg id="emap"></svg>
+      <div class="legendBox" id="legend">
+        <div class="row" style="justify-content:space-between;margin-bottom:4px"><b style="color:var(--ink)">Colour key</b><button id="legToggle" style="font-size:11px;padding:0 7px">hide</button></div>
+        <div class="scale" id="scale"></div>
+        <div class="scaleLbl"><span>−2.5 down</span><span>log2FC</span><span>up +2.5</span></div>
+        <div class="g">
+          <span class="sw" style="background:var(--up);border:2px solid var(--ink)"></span><span>Dysregulated metabolite (fill = log2FC)</span>
+          <span class="ln" style="background:var(--up);height:8px"></span><span>Reaction of an input gene/protein (colour = its log2FC)</span>
+          <span class="sw" style="background:var(--rel)"></span><span>Not dysregulated, connected to a hit</span>
+          <span class="ln" style="background:var(--rel)"></span><span>Reaction touching a dysregulated metabolite</span>
+          <span class="ln" style="background:var(--unrel)"></span><span>Unrelated path / node</span>
+          <span class="ln" style="background:repeating-linear-gradient(90deg,var(--rel) 0 6px,transparent 6px 10px)"></span><span>Transport between compartments</span>
+        </div>
+      </div>
+      <div class="detail" id="detailMap"></div>
+    </div>
+  </section>
+
+  <section class="tab" id="t-network">
+    <div class="toolbar">
+      <label class="tog"><input type="checkbox" id="optCur"> Show cofactor nodes</label>
+      <label class="tog"><input type="checkbox" id="optTr"> Linked transport</label>
+      <label class="tog"><input type="checkbox" id="optFocus"> Dim unrelated</label>
+      <label class="tog"><input type="checkbox" id="optRxnLbl" checked> Reaction labels</label>
+      <label class="tog"><input type="checkbox" id="netNb" checked> Highlight neighbours</label>
+      <span class="fsz" title="Text size"><button class="big" data-fs="1" data-for="net">A+</button><span></span><button class="small" data-fs="-1" data-for="net">A−</button></span>
+      <button id="relayout">Re-layout</button><button id="fit">Fit</button>
+    </div>
+    <div class="kpis" id="kpis"></div>
+    <div class="stage" id="netStage"><svg id="net"></svg><div class="detail" id="detailNet"></div></div>
+  </section>
+
+  <section class="tab" id="t-hubs">
+    <div class="toolbar">
+      <select class="scope"><option value="pw">This pathway</option><option value="all">All metabolism</option></select>
+      <label class="tog">Max distance <select id="hubDist"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option></select></label>
+      <label class="tog"><input type="checkbox" id="hubHitOnly"> Hits only</label>
+      <label class="tog"><input type="checkbox" id="hubNb" checked> Highlight neighbours</label>
+      <span class="fsz" title="Text size"><button class="big" data-fs="1" data-for="net">A+</button><span></span><button class="small" data-fs="-1" data-for="net">A−</button></span>
+      <span class="hint">Score = Σ 1/d over the dysregulated nodes within the maximum distance d (one reaction step = 1; compartments merged, cofactors excluded; all of Human-GEM), counted twice when the step into that node passes a dysregulated node of the other kind. Click a row to see its network.</span>
+      <span class="hint" id="hubNote"></span>
+    </div>
+    <div class="grid2">
+      <div class="card"><h3>Metabolite hubs <span class="hint" id="hubMetsN"></span></h3><div class="barsWrap"><svg class="bars" id="hubMets"></svg></div></div>
+      <div class="card"><h3>Gene / protein hubs <span class="hint" id="hubGenesN"></span></h3><div class="barsWrap"><svg class="bars" id="hubGenes"></svg></div></div>
+    </div>
+    <div class="hint" id="hubTitle"></div>
+    <div class="stage" id="hubStage" style="flex:none;height:640px"><svg id="hubNet"></svg><div class="detail" id="detailHub"></div></div>
+  </section>
+
+  <section class="tab" id="t-nodes">
+    <div class="toolbar"><select class="scope"><option value="pw">This pathway</option><option value="all">All metabolism</option></select><input type="search" id="qNodes" placeholder="Filter metabolites…"><label class="tog"><input type="checkbox" id="nodesHitOnly" checked> Hits only</label><span class="hint" id="nodesCount"></span></div>
+    <div class="tablewrap"><table id="tblNodes"></table></div>
+  </section>
+
+  <section class="tab" id="t-reactions">
+    <div class="toolbar"><select class="scope"><option value="pw">This pathway</option><option value="all">All metabolism</option></select><input type="search" id="qRxns" placeholder="Filter reactions…"><label class="tog"><input type="checkbox" id="rxnHitOnly" checked> Hits only</label><span class="hint" id="rxnCount"></span></div>
+    <div class="tablewrap"><table id="tblRxns"></table></div>
+  </section>
+
+  <section class="tab" id="t-genes">
+    <div class="toolbar"><select class="scope"><option value="pw">This pathway</option><option value="all">All metabolism</option></select><input type="search" id="qGenes" placeholder="Filter genes…"><label class="tog"><input type="checkbox" id="geneHitOnly"> Hits only</label><span class="hint" id="geneCount"></span></div>
+    <div class="tablewrap"><table id="tblGenes"></table></div>
+  </section>
+</main>
+</div>
+<footer class="site-footer">
+  <p>This research has been funded by the project PID2024-159303OB-I00.</p>
+  <div class="footer-funding-logos"><a href="https://www.urv.cat/" target="_blank" rel="noopener"><img src="assets/img/urv_logo.png" alt="Universitat Rovira i Virgili"></a><a href="https://www.eurecat.org/" target="_blank" rel="noopener"><img src="assets/img/eurecat_logo.png" alt="EURECAT"></a><a href="https://metsyslab.com/" target="_blank" rel="noopener"><img src="assets/img/metsyslab_logo.png" alt="MetSysLab"></a><a href="https://www.ciencia.gob.es/" target="_blank" rel="noopener"><img src="assets/img/miciu_logo.jpg" alt="MICIU"></a></div>
+</footer>
+
+<script src="data/featbio-data.js"></script>
+<script>
+// data/featbio-data.js (written by Module 1) holds the whole database: replace that file to update the site
+const PED=window.FEATBIO_DATA;
+if(!PED||PED.format!=="featbio-data"||PED.formatVersion!==1){
+  document.body.insertAdjacentHTML("afterbegin",`<div style="padding:14px 20px;background:#c8372d;color:#fff">${PED?"The data file does not match this version of FeatBio: update the web application files too.":"The database could not be loaded: data/featbio-data.js is missing or damaged."}</div>`);
+  throw new Error("FeatBio data not available"); }
+const A = PED.atlas, LAYOUT = PED.layouts;
+const MET=A.mets, GEN=A.genes, RXN=A.rxns, PW=A.pathways;
+// mets: [id, hgName, common, comp, formula, bigg, recon3d, kegg, hmdb, chebi, pubchem, mnx]
+// genes: [ensg, symbol, name, uniprot, entrez, aliases]
+const CUR=new Set(A.cur);
+const COMP={c:"cytosol",m:"mitochondria",e:"extracellular",x:"peroxisome",r:"ER",g:"Golgi",l:"lysosome",n:"nucleus",i:"inner mito."};
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const mName=i=>MET[i][2]||MET[i][1];
+const mLabel=i=>`${mName(i)} [${MET[i][3]}]`;
+const gSym=i=>GEN[i][1]||GEN[i][0];
+const fmt=v=>v==null?"hit":(v>0?"+":"")+v.toFixed(2);
+const DEMO=`oaa_m\t1.39\nHMDB0000134\t-2.15\nC00311[m]\t2.43\ncitrate[m]\t1.88\nFH\t1.59\nQ96HY7\t0.91`;
+document.getElementById("srcline").textContent=`${A.meta.source} v${A.meta.version} · ${RXN.length.toLocaleString()} reactions, ${MET.length.toLocaleString()} metabolites, ${GEN.length.toLocaleString()} genes · ${A.meta.subsystems.length} subsystems reorganised into ${PW.length} pathway maps · cross-referenced to BiGG / Recon3D, KEGG, HMDB, ChEBI, UniProt`;
+
+// ---------- derived indices ----------
+const metRx=MET.map(()=>[]); RXN.forEach((r,i)=>r.s.forEach(([m])=>metRx[m].push(i)));
+const rxPw=new Map(); PW.forEach(p=>[...p.rxns,...p.transport].forEach(r=>{ if(!rxPw.has(r)) rxPw.set(r,[]); rxPw.get(r).push(p.id); }));
+const genRx=GEN.map(()=>[]); RXN.forEach((r,i)=>r.g.forEach(g=>genRx[g].push(i)));
+const pwMets=PW.map(p=>{const s=new Set(); p.rxns.forEach(r=>RXN[r].s.forEach(([m])=>s.add(m))); return s;});
+const pwGenes=PW.map(p=>{const s=new Set(); p.rxns.forEach(r=>RXN[r].g.forEach(g=>s.add(g))); return s;});
+const pwRxSet=PW.map(p=>new Set(p.rxns));
+const inMaps=new Set(PW.flatMap(p=>p.rxns));
+
+// ---------- colour ----------
+function hex(h){h=h.replace("#","");if(h.length===3)h=[...h].map(c=>c+c).join("");return[0,2,4].map(i=>parseInt(h.slice(i,i+2),16));}
+let PAL={};
+function readPal(){PAL={neu:hex(css("--neutral")),up:hex(css("--up")),down:hex(css("--down"))};}
+function fcColor(v){ if(v==null) return css("--accent"); const b=v>=0?PAL.up:PAL.down,t=.3+.7*Math.min(1,Math.abs(v)/2.5); return `rgb(${PAL.neu.map((x,i)=>Math.round(x+(b[i]-x)*t))})`; }
+readPal();
+
+// ---------- identifier resolution ----------
+const metIdx=new Map(), geneIdx=new Map();
+const addI=(map,k,v)=>{ if(!k) return; k=String(k).trim().toLowerCase(); if(!k) return; let s=map.get(k); if(!s){s=new Set();map.set(k,s);} s.add(v); };
+MET.forEach((m,i)=>{ const [id,hn,cn,comp]=m;
+  addI(metIdx,id,i); addI(metIdx,id.slice(0,-1),i); addI(metIdx,hn,i); addI(metIdx,cn,i);
+  [5,6,7,8,9,10,11].forEach(f=>(m[f]||"").split(";").forEach(v=>{ addI(metIdx,v,i);
+    if(f===9) addI(metIdx,v.replace(/^CHEBI:/i,""),i);
+    if(f===5||f===6){ addI(metIdx,v+"_"+comp,i); addI(metIdx,v+"["+comp+"]",i); }
+    if(f===8) addI(metIdx,v.replace(/^HMDB00/,"HMDB"),i); })); });
+GEN.forEach((g,i)=>{ addI(geneIdx,g[0],i); [1,3,4,5].forEach(f=>(g[f]||"").split(";").forEach(v=>addI(geneIdx,v,i))); });
+function resolve(tok){
+  let t=tok.trim(), comp=null, mm;
+  if((mm=t.match(/^(.*)\[(\w)\]$/))){ t=mm[1]; comp=mm[2]; }
+  let hit=metIdx.get(t.toLowerCase())||metIdx.get(tok.trim().toLowerCase());
+  if(!hit&&!comp&&(mm=t.match(/^(.*)_(\w)$/))&&metIdx.get(mm[1].toLowerCase())){ hit=metIdx.get(mm[1].toLowerCase()); comp=mm[2]; }
+  if(hit){ let ids=[...hit]; if(comp) ids=ids.filter(i=>MET[i][3]===comp); if(ids.length) return {type:"met",ids}; }
+  const g=geneIdx.get(t.toLowerCase()); if(g) return {type:"gene",ids:[...g]};
+  return null;
+}
+
+// ---------- state ----------
+const S={metFC:new Map(),geneFC:new Map(),entries:[],pw:null,tab:"map",scope:"pw",whole:false};
+function parseInput(){
+  S.metFC.clear(); S.geneFC.clear(); S.entries=[];
+  for(let line of document.getElementById("input").value.split(/\n/)){
+    line=line.trim(); if(!line||line.startsWith("#")) continue;
+    let id=line,val=null,parts=line.split(/[\t,;]/);
+    if(parts.length>1){ id=parts[0].trim(); val=parseFloat(parts[1]); }
+    else { const p=line.split(/\s+/); if(p.length>1&&!isNaN(parseFloat(p[p.length-1]))){ val=parseFloat(p.pop()); id=p.join(" "); } }
+    if(isNaN(val)) val=null;
+    const res=resolve(id); S.entries.push({id,val,res});
+    if(res) res.ids.forEach(x=>(res.type==="met"?S.metFC:S.geneFC).set(x,val));
+  }
+  computeEnrichment(); renderChips(); renderPwList(); if(S.pw!=null) selectPw(S.pw);
+}
+function renderChips(){
+  const el=document.getElementById("chips");
+  if(!S.entries.length){ el.innerHTML='<div class="hint">Nothing entered.</div>'; return; }
+  el.innerHTML=S.entries.map(e=>{
+    if(!e.res) return `<div class="chip bad"><span>✕ <b>${esc(e.id)}</b> not found in Human-GEM</span></div>`;
+    if(e.res.type==="met"){ const ids=e.res.ids, names=[...new Set(ids.map(mName))].join(", "), comps=ids.map(i=>MET[i][3]).join(",");
+      return `<div class="chip"><span class="sw" style="background:${fcColor(e.val)}"></span><span><b>${esc(e.id)}</b> → ${esc(names)} <span class="hint">[${comps}]</span></span><span class="v">${fmt(e.val)}</span></div>`; }
+    const n=e.res.ids.reduce((a,g)=>a+genRx[g].length,0);
+    return `<div class="chip"><span class="ln" style="background:${fcColor(e.val)}"></span><span><b>${esc(e.id)}</b> → ${e.res.ids.map(g=>esc(gSym(g))).join(", ")} <span class="hint">(${n} rxns)</span></span><span class="v">${fmt(e.val)}</span></div>`;
+  }).join("");
+}
+
+// ---------- enrichment (hypergeometric, upper tail) ----------
+const LF=[0]; function lf(n){ while(LF.length<=n) LF.push(LF[LF.length-1]+Math.log(LF.length)); return LF[n]; }
+function hyperP(k,n,K,N){ if(k<=0) return 1; let p=0; const den=lf(N)-lf(n)-lf(N-n); for(let x=k;x<=Math.min(n,K);x++) p+=Math.exp(lf(K)-lf(x)-lf(K-x)+lf(N-K)-lf(n-x)-lf(N-K-n+x)-den); return Math.min(1,p); }
+const baseOf=i=>MET[i][0].slice(0,-1);
+const pwBase=pwMets.map(s=>new Set([...s].filter(m=>!CUR.has(m)).map(baseOf)));
+const uniBase=new Set(pwBase.flatMap(s=>[...s])), uniGene=new Set(pwGenes.flatMap(s=>[...s]));
+let ENR=[];
+function computeEnrichment(){
+  const hitB=new Set([...S.metFC.keys()].map(baseOf).filter(b=>uniBase.has(b))), hitG=new Set([...S.geneFC.keys()].filter(g=>uniGene.has(g)));
+  ENR=PW.map((p,k)=>{ const mb=[...pwBase[k]].filter(b=>hitB.has(b)).length, gg=[...pwGenes[k]].filter(g=>hitG.has(g)).length;
+    const mh=[...pwMets[k]].filter(m=>S.metFC.has(m)).length;
+    return {k,mh,mb,gg,pm:hyperP(mb,pwBase[k].size,hitB.size,uniBase.size),pg:hyperP(gg,pwGenes[k].size,hitG.size,uniGene.size)}; });
+}
+
+// ---------- pathway list ----------
+const pwDisp=p=>p.name+(p.hub?` (${p.hub})`:"");
+function pwMatches(p,q){
+  if(!q) return true; q=q.toLowerCase();
+  if(pwDisp(p).toLowerCase().includes(q)||p.category.toLowerCase().includes(q)) return true;
+  return [...pwMets[p.id]].some(m=>mName(m).toLowerCase()===q||MET[m][1].toLowerCase()===q) || [...pwGenes[p.id]].some(g=>gSym(g).toLowerCase()===q);
+}
+function renderPwList(){
+  const q=document.getElementById("pwSearch").value.trim(), only=document.getElementById("pwHitsOnly").checked;
+  let html="", cat=null, n=0;
+  for(const p of PW){ const e=ENR[p.id]; if(only&&!(e.mh||e.gg)) continue; if(!pwMatches(p,q)) continue; n++;
+    if(p.category!==cat){ cat=p.category; html+=`<div class="cat">${esc(cat)}</div>`; }
+    html+=`<div class="pw${S.pw===p.id?" sel":""}" data-p="${p.id}"><span>${esc(pwDisp(p))}</span><span class="n">${e.mh?`<span class="badge">${e.mh}</span> `:""}${e.gg?`<span class="badge g">${e.gg}</span> `:""}${p.rxns.length}</span></div>`; }
+  const el=document.getElementById("pwList"); el.innerHTML=html||'<div class="hint" style="padding:10px">No pathway matches.</div>';
+  document.getElementById("pwCount").textContent=`${n} of ${PW.length}`;
+  el.querySelectorAll(".pw").forEach(d=>d.onclick=()=>selectPw(+d.dataset.p));
+}
+function selectPw(id){
+  const changed=S.pw!==id; S.pw=id; const p=PW[id];
+  document.querySelectorAll("#pwList .pw").forEach(d=>d.classList.toggle("sel",+d.dataset.p===id));
+  const e=ENR[id];
+  document.getElementById("pwTitle").innerHTML=`<b>${esc(pwDisp(p))}</b><span class="tag">${esc(p.category)}</span><span class="hint">${p.rxns.length} reactions${p.transport.length?` + ${p.transport.length} linked transport`:""} · ${pwMets[id].size} metabolites · ${pwGenes[id].size} genes${p.subsystems.length>1?` · merged subsystems: ${esc(p.subsystems.join("; "))}`:""}${(e.mh||e.gg)?` · <b style="color:var(--ink)">${e.mh} metabolite and ${e.gg} gene hits</b>`:""}</span>`;
+  if(changed){
+    // dim unrelated by default only when this pathway has hits
+    const dys=!!(e.mh||e.gg); document.getElementById("mapDim").checked=dys; document.getElementById("optFocus").checked=dys;
+    net.pos.clear(); net.nodes=[]; net.sel=null; mapView=null; mapSel=null; hubSt.sel=null; hubSt.keep=false; hubSt.view=null; hubSt.nsel=null;
+    document.querySelectorAll(".detail").forEach(d=>d.style.display="none");
+  }
+  renderAll();
+}
+
+// ---------- shared status logic ----------
+const rxnGeneHits=ri=>RXN[ri].g.filter(g=>S.geneFC.has(g));
+const meanFC=gs=>{ const v=gs.map(g=>S.geneFC.get(g)).filter(x=>x!=null); return v.length?v.reduce((a,b)=>a+b,0)/v.length:null; };
+function rxnStatusHG(ri){ if(rxnGeneHits(ri).length) return "dys"; return RXN[ri].s.some(([m])=>S.metFC.has(m))?"rel":"unrel"; }
+const rank={unrel:0,rel:1,dys:2};
+
+// ---------- pan/zoom helper (viewBox based) ----------
+function panZoom(svg,getVB,setVB,onClick){
+  let drag=null;
+  svg.addEventListener("mousedown",e=>{ const vb=getVB(); if(!vb) return; drag={x:e.clientX,y:e.clientY,vx:vb.x,vy:vb.y,moved:false}; });
+  window.addEventListener("mousemove",e=>{ if(!drag) return; const vb=getVB(), k=vb.w/svg.getBoundingClientRect().width;
+    if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>3) drag.moved=true; if(drag.moved){ vb.x=drag.vx-(e.clientX-drag.x)*k; vb.y=drag.vy-(e.clientY-drag.y)*k; setVB(vb);} });
+  window.addEventListener("mouseup",e=>{ if(drag&&!drag.moved) onClick(e); drag=null; });
+  svg.addEventListener("wheel",e=>{ e.preventDefault(); const vb=getVB(); if(!vb) return; const r=svg.getBoundingClientRect(), f=Math.exp(e.deltaY*0.0015);
+    const mx=vb.x+(e.clientX-r.left)/r.width*vb.w, my=vb.y+(e.clientY-r.top)/r.height*vb.h;
+    vb.w*=f; vb.h*=f; vb.x=mx-(e.clientX-r.left)/r.width*vb.w; vb.y=my-(e.clientY-r.top)/r.height*vb.h; setVB(vb); },{passive:false});
+}
+function fitVB(svg,b,pad){ const r=svg.getBoundingClientRect(), W=r.width||900, H=r.height||600, w=b.x1-b.x0+2*pad, h=b.y1-b.y0+2*pad, k=Math.max(w/W,h/H);
+  return {w:W*k,h:H*k,x:(b.x0+b.x1)/2-W*k/2,y:(b.y0+b.y1)/2-H*k/2}; }
+// zoom target: the densest cluster of hits (hits can sit at opposite ends of a large map)
+function hitZoom(hitPts,full,pad,R){
+  if(!hitPts.length) return null;
+  let best=null,bn=-1; for(const p of hitPts){ const nb=hitPts.filter(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<R); if(nb.length>bn){bn=nb.length;best=nb;} }
+  pad=Math.max(pad,0.12*Math.max(full.x1-full.x0,full.y1-full.y0));
+  const hb=bboxOf(best), hz={x0:hb.x0-pad,x1:hb.x1+pad,y0:hb.y0-pad,y1:hb.y1+pad};
+  return (hz.x1-hz.x0)*(hz.y1-hz.y0)<0.5*(full.x1-full.x0+2*pad)*(full.y1-full.y0+2*pad)?{box:hz,n:bn,of:hitPts.length}:null;
+}
+const bboxOf=pts=>{ if(!pts.length) return {x0:0,x1:100,y0:0,y1:100}; let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9; for(const [x,y] of pts){ if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; } return {x0,x1,y0,y1}; };
+
+// =====================================================================
+// Recon / Escher-style map
+// =====================================================================
+const emap=document.getElementById("emap");
+let mapView=null, mapFull=null;
+const setMapVB=vb=>{ mapView=vb; emap.setAttribute("viewBox",`${vb.x} ${vb.y} ${vb.w} ${vb.h}`); };
+let mapSel=null;   // clicked node: {g: group index} or {m: metabolite index}
+panZoom(emap,()=>mapView,setMapVB,e=>{ const t=e.target.closest("[data-g],[data-m]");
+  if(!t){ mapSel=null; applyMapSel(); return; }
+  // a cofactor circle sits inside its reaction's group: the metabolite wins
+  if(t.dataset.m){ mapSel={m:+t.dataset.m}; showDetail("detailMap","m",+t.dataset.m); }
+  else { mapSel={g:+t.dataset.g}; showGroup(+t.dataset.g); }
+  applyMapSel(); });
+// hover: every drawing of the same reaction edge / metabolite (label, circle, hub copies) lights up together
+let hovKey=null;
+const hovSel=k=>k[0]==="m"?`[data-m="${k.slice(1)}"]`:`[data-g="${k.slice(1)}"]`;
+emap.addEventListener("mouseover",e=>{ const t=e.target.closest("[data-m],[data-g]"), k=t?(t.dataset.m?"m"+t.dataset.m:"g"+t.dataset.g):null;
+  if(k===hovKey) return; if(hovKey) emap.querySelectorAll(hovSel(hovKey)).forEach(x=>x.classList.remove("hov"));
+  hovKey=k; if(k) emap.querySelectorAll(hovSel(k)).forEach(x=>x.classList.add("hov")); });
+emap.addEventListener("mouseleave",()=>{ if(hovKey) emap.querySelectorAll(hovSel(hovKey)).forEach(x=>x.classList.remove("hov")); hovKey=null; });
+// click highlight: the node, its reaction edges and the metabolites at their other ends
+function applyMapSel(){
+  emap.querySelectorAll(".sel").forEach(x=>x.classList.remove("sel"));
+  if(!mapSel||!document.getElementById("mapNb").checked||S.pw==null) return;
+  const L=LAYOUT[PW[S.pw].id], gs=new Set(), ms=new Set();
+  if(mapSel.g!=null) gs.add(mapSel.g);
+  else { ms.add(mapSel.m); L.g.forEach(([mem,a,b],gi)=>{ if(a.includes(mapSel.m)||b.includes(mapSel.m)||(mem.length===1&&RXN[mem[0]].s.some(([m])=>m===mapSel.m))) gs.add(gi); }); }
+  for(const gi of gs){ const [,a,b]=L.g[gi]; [...a,...b].forEach(m=>ms.add(m)); emap.querySelectorAll(`[data-g="${gi}"]`).forEach(x=>x.classList.add("sel")); }
+  for(const m of ms) emap.querySelectorAll(`[data-m="${m}"]`).forEach(x=>x.classList.add("sel"));
+}
+const f1=v=>v.toFixed(1);
+function arrowHead(x,y,ang,cls,fill,L=24,W=12){ const c=Math.cos(ang),s=Math.sin(ang);
+  return `<path class="arrow ${cls}" ${fill?`style="fill:${fill}"`:""} d="M${f1(x)},${f1(y)} L${f1(x-L*c+W*s)},${f1(y-L*s-W*c)} L${f1(x-L*c-W*s)},${f1(y-L*s+W*c)}Z"/>`; }
+const trim=(px,py,qx,qy,d)=>{const L=Math.hypot(qx-px,qy-py)||1;return[px+(qx-px)*d/L,py+(qy-py)*d/L];};
+
+function renderMap(){ if(S.pw!=null) renderAutoMap(); }
+function metText(cls,x,y,i,v,primary){
+  const tag=primary?`<tspan class="comp"> [${MET[i][3]}]</tspan>`:"";
+  return `<text class="ml ${primary?"":"sec "}${cls}" data-m="${i}" x="${f1(x)}" y="${f1(y)}" ${primary?'text-anchor="middle"':""}>${esc(mName(i))}${tag}${v!==undefined&&v!==null&&cls==="dys"?" "+fmt(v):""}</text>`;
+}
+// ---------- automatic layout: orthogonal grid + circular cycles on the merged reaction graph ----------
+// LAYOUT[pw] (scripts/layout.mjs): g = merged reactions [members, substrates, products, reversible, transport-only, label]
+// (all reactions linking the same main metabolites = one edge, label GeneA/GeneB/others); m / r / s = positions of
+// metabolites / reaction centres / hub copies at node spacing 1x; cyc = detected cycles [cx, cy, R].
+const mapSpEl=document.getElementById("mapSp");
+// text size (A+ / A-): the pathway map starts at 1.25x, the reaction network at 1x
+const FS_STEPS=[0.6,0.75,0.9,1,1.1,1.25,1.4,1.6,1.8,2,2.3,2.6];
+const FS={map:1.25,net:1};
+function renderAutoMap(){
+  const p=PW[S.pw], L=LAYOUT[p.id], f=+mapSpEl.value||1.75, showCof=document.getElementById("mapCof").checked, showTr=document.getElementById("mapTr").checked;
+  const X=q=>q?[q[0]*f,q[1]*f]:null, split=new Set(Object.keys(L.s).map(k=>+k.split(":")[1]));
+  let segU="",segR="",segD="",rl="",cof="",cofL="";
+  const metSt=new Map(), pts=[], drawn=new Set(), copies=[], hitPts=[];
+  const fs=FS.map, lblDy=(r,hit)=>r+6+(hit?25:20)*fs*0.85;
+  L.g.forEach(([members,gs,gp,rev,trOnly,label],gi)=>{
+    if(trOnly&&!showTr) return; const C=X(L.r[gi]); if(!C) return;
+    const genes=[...new Set(members.flatMap(ri=>RXN[ri].g))], gh=genes.filter(g=>S.geneFC.has(g));
+    const st=gh.length?"dys":members.some(ri=>RXN[ri].s.some(([m])=>S.metFC.has(m)))?"rel":"unrel";
+    const fc=gh.length?meanFC(gh):null, col=st==="dys"?fcColor(fc):null, sty=col?`style="stroke:${col}"`:"", tr=trOnly?" tr":"";
+    const P=m=>split.has(m)&&L.s[gi+":"+m]?X(L.s[gi+":"+m]):X(L.m[m]), isCopy=m=>!!(split.has(m)&&L.s[gi+":"+m]);
+    const subs=gs.filter(P), prods=gp.filter(P);
+    members.forEach(ri=>RXN[ri].s.forEach(([m])=>{ if(rank[st]>rank[metSt.get(m)||"unrel"]) metSt.set(m,st); }));
+    [...gs,...gp].forEach(m=>{ if(isCopy(m)) copies.push([gi,m,st]); else drawn.add(m); });
+    const side=a=>{const b=a.filter(m=>!isCopy(m)); return b.length?b:a;};
+    const cen=a=>a.length?[a.reduce((t,m)=>t+P(m)[0],0)/a.length,a.reduce((t,m)=>t+P(m)[1],0)/a.length]:null;
+    const cs=cen(side(subs)), cp=cen(side(prods));
+    let ux,uy; if(cs&&cp){ux=cp[0]-cs[0];uy=cp[1]-cs[1];} else if(cp){ux=cp[0]-C[0];uy=cp[1]-C[1];} else if(cs){ux=C[0]-cs[0];uy=C[1]-cs[1];} else {ux=0;uy=1;}
+    const ul=Math.hypot(ux,uy)||1; ux/=ul; uy/=ul; const px=-uy, py=ux;
+    const Ax=C[0]-ux*16, Ay=C[1]-uy*16, Bx=C[0]+ux*16, By=C[1]+uy*16, Qa=[Ax-ux*40,Ay-uy*40], Qb=[Bx+ux*40,By+uy*40];
+    let g=`<path class="seg ${st}${tr}" ${sty} d="M${f1(Ax)},${f1(Ay)} L${f1(Bx)},${f1(By)}"/>`;
+    for(const m of subs){ const [mx,my]=P(m), [sx,sy]=trim(mx,my,Qa[0],Qa[1],30); let s0=[sx,sy];
+      if(rev){ const a=Math.atan2(sy-Qa[1],sx-Qa[0]); s0=[sx-14*Math.cos(a),sy-14*Math.sin(a)]; g+=arrowHead(sx,sy,a,st,col); }
+      g+=`<path class="seg ${st}${tr}" ${sty} d="M${f1(s0[0])},${f1(s0[1])} Q${f1(Qa[0])},${f1(Qa[1])} ${f1(Ax)},${f1(Ay)}"/>`; }
+    for(const m of prods){ const [mx,my]=P(m), [ex,ey]=trim(mx,my,Qb[0],Qb[1],30), a=Math.atan2(ey-Qb[1],ex-Qb[0]);
+      g+=`<path class="seg ${st}${tr}" ${sty} d="M${f1(Bx)},${f1(By)} Q${f1(Qb[0])},${f1(Qb[1])} ${f1(ex-14*Math.cos(a))},${f1(ey-14*Math.sin(a))}"/>`+arrowHead(ex,ey,a,st,col); }
+    // cofactors as small side branches, only for single reactions (a merged edge lists them in its detail panel)
+    if(showCof&&members.length===1){ const r=RXN[members[0]], prim=new Set(r.p); let ks=0,kp=0;
+      for(const [m,c] of r.s){ if(prim.has(m)) continue;
+        const k=c<0?ks++:kp++, sgn=k%2?-1:1, off=55+Math.floor(k/2)*34, bx=c<0?Ax:Bx, by=c<0?Ay:By, dir=c<0?-1:1;
+        const ox=bx+dir*ux*30+px*sgn*off, oy=by+dir*uy*30+py*sgn*off, qx=bx+dir*ux*10, qy=by+dir*uy*10;
+        const hit=S.metFC.has(m), v=S.metFC.get(m), mst=hit?"dys":st==="unrel"?"unrel":"rel";
+        if(c<0) g+=`<path class="seg cof ${st}" ${sty} d="M${f1(ox)},${f1(oy)} Q${f1(qx)},${f1(qy)} ${f1(bx)},${f1(by)}"/>`;
+        else { const [ex,ey]=trim(ox,oy,qx,qy,11), a=Math.atan2(ey-qy,ex-qx);
+          g+=`<path class="seg cof ${st}" ${sty} d="M${f1(bx)},${f1(by)} Q${f1(qx)},${f1(qy)} ${f1(ex-9*Math.cos(a))},${f1(ey-9*Math.sin(a))}"/>`+arrowHead(ex,ey,a,st,col,14,7); }
+        cof+=`<g data-m="${m}" style="cursor:pointer"><circle class="emet ${mst}" cx="${f1(ox)}" cy="${f1(oy)}" r="${hit?14:9}" ${hit?`style="fill:${fcColor(v)}"`:""}/></g>`;
+        cofL+=metText(mst,ox+13,oy+5*fs,m,v,false); } }
+    const grp=`<g data-g="${gi}" style="cursor:pointer">${g}</g>`;
+    if(st==="dys") segD+=grp; else if(st==="rel") segR+=grp; else segU+=grp;
+    const hs=gh.map(gSym).filter(x=>!label.split("/").includes(x)), vert=Math.abs(uy)>0.7, n=members.length;
+    const ro=34+(fs-1)*14; rl+=`<text class="rl ${st}" data-g="${gi}" ${col?`style="fill:${col}"`:""} x="${f1(vert?C[0]+30:C[0]+px*ro)}" y="${f1(vert?C[1]+9*fs:C[1]+py*ro+9*fs)}" text-anchor="${vert?"start":"middle"}">${esc(label)}${hs.length?" ("+esc(hs.join(", "))+")":""}${n>1?`<tspan class="nrx"> ${n} rxns</tspan>`:""}${st==="dys"&&fc!=null?" "+fmt(fc):""}</text>`;
+    pts.push(C); if(st==="dys") hitPts.push(C);
+  });
+  let mets="",ml="";
+  for(const m of drawn){ const q=X(L.m[m]); if(!q) continue; const [x,y]=q;
+    const hit=S.metFC.has(m), v=S.metFC.get(m), st=hit?"dys":(metSt.get(m)||"unrel")==="unrel"?"unrel":"rel";
+    mets+=`<g data-m="${m}" style="cursor:pointer"><circle class="emet ${st}" cx="${f1(x)}" cy="${f1(y)}" r="${hit?28:20}" ${hit?`style="fill:${fcColor(v)}"`:""}/></g>`;
+    ml+=metText(st,x,y+lblDy(hit?28:20,hit),m,v,true); pts.push([x,y]); if(hit) hitPts.push([x,y]); }
+  // hub metabolites drawn once per reaction (smaller circles)
+  for(const [gi,m,rst] of copies){ const [x,y]=X(L.s[gi+":"+m]); const hit=S.metFC.has(m), v=S.metFC.get(m), st=hit?"dys":rst==="unrel"?"unrel":"rel";
+    mets+=`<g data-m="${m}" style="cursor:pointer"><circle class="emet ${st}" cx="${f1(x)}" cy="${f1(y)}" r="${hit?22:15}" ${hit?`style="fill:${fcColor(v)}"`:""}/></g>`;
+    ml+=metText(st,x,y+lblDy(hit?22:15,hit),m,v,true); pts.push([x,y]); if(hit) hitPts.push([x,y]); }
+  emap.style.setProperty("--fs",fs); emap.classList.toggle("dim",document.getElementById("mapDim").checked&&S.metFC.size+S.geneFC.size>0);
+  emap.innerHTML=`<g>${segU}${segR}${segD}${cof}${mets}${rl}${cofL}${ml}</g>`;
+  mapFull=bboxOf(pts);
+  const hz=S.whole?null:hitZoom(hitPts,mapFull,380*f,1600*f), start=hz?hz.box:mapFull, zoomed=!!hz;
+  setMapVB(mapView||fitVB(emap,start,120)); applyMapSel();
+}
+// detail of a merged edge: every reaction it stands for, with its genes and full equation
+function showGroup(gi){
+  const L=LAYOUT[PW[S.pw].id], [members,,,,trOnly,label]=L.g[gi], d=document.getElementById("detailMap");
+  if(members.length===1){ showDetail("detailMap","r",members[0]); return; }
+  const genes=[...new Set(members.flatMap(ri=>RXN[ri].g))];
+  d.innerHTML=`<button class="x">×</button><h3>${esc(label)}</h3><div class="hint">${members.length} reactions between the same main metabolites${trOnly?" (transport)":""}. Genes: ${genes.map(g=>S.geneFC.has(g)?`<b style="color:${fcColor(S.geneFC.get(g))}">${esc(gSym(g))} ${fmt(S.geneFC.get(g))}</b>`:esc(gSym(g))).join(", ")||"—"}</div>`+
+    members.map(ri=>{ const r=RXN[ri]; return `<div style="margin:9px 0;padding-top:7px;border-top:1px solid var(--line)"><a href="#" data-gor="${ri}"><b>${esc(r.label)}</b></a> ${esc(r.name)}<div class="hint">${esc(r.id)}${r.ec?" · EC "+esc(r.ec):""}${r.g.length?" · "+r.g.map(g=>esc(gSym(g))).join(", "):""}</div><div>${eqn(ri)}</div></div>`; }).join("");
+  d.style.display="block"; wireDetail(d,"detailMap");
+}
+// Node spacing: keep the zoom and the point in the centre, so a larger spacing spreads the nodes apart on screen
+let mapSpPrev=+mapSpEl.value; mapSpEl.onchange=()=>{ const v=mapView, r=+mapSpEl.value/mapSpPrev; mapSpPrev=+mapSpEl.value;
+  if(v) mapView={w:v.w,h:v.h,x:(v.x+v.w/2)*r-v.w/2,y:(v.y+v.h/2)*r-v.h/2}; renderMap(); writeHash(); };
+const mapAllBtn=document.getElementById("mapAll");
+function setWhole(on){ S.whole=on; mapAllBtn.classList.toggle("on",on); mapAllBtn.setAttribute("aria-pressed",on); }
+mapAllBtn.onclick=()=>{ setWhole(!S.whole); mapView=null; renderMap(); writeHash(); };
+document.getElementById("mapDim").onchange=()=>emap.classList.toggle("dim",document.getElementById("mapDim").checked&&S.metFC.size+S.geneFC.size>0);
+document.getElementById("mapNb").onchange=applyMapSel;
+document.querySelectorAll(".fsz button").forEach(b=>b.onclick=()=>{ const k=b.dataset.for, i=FS_STEPS.indexOf(FS[k]);
+  FS[k]=FS_STEPS[Math.max(0,Math.min(FS_STEPS.length-1,i+ +b.dataset.fs))]; if(k==="map") renderMap(); else if(S.tab==="hubs") renderHubGraph(); else renderNet(); });
+document.getElementById("mapCof").onchange=renderMap; document.getElementById("mapTr").onchange=()=>{mapView=null;renderMap();};
+document.getElementById("legToggle").onclick=e=>{const l=document.getElementById("legend");l.classList.toggle("collapsed");e.target.textContent=l.classList.contains("collapsed")?"show":"hide";};
+
+// =====================================================================
+// Force-directed reaction network (in-browser)
+// =====================================================================
+const RING=["MAM01587m","MAM01580m","MAM02183m","MAM01306m","MAM00765m","MAM02934m","MAM02944m","MAM02943m","MAM01862m","MAM02439m","MAM02633m"];
+const midx=new Map(MET.map((m,i)=>[m[0],i])), RINGI=RING.map(id=>midx.get(id));
+const net={nodes:[],links:[],byId:new Map(),pos:new Map(),view:null,pw:null};
+const svgN=document.getElementById("net");
+function netReactions(){ const p=PW[S.pw]; return [...p.rxns,...(document.getElementById("optTr").checked?p.transport:[])]; }
+function buildNet(){
+  const showCur=document.getElementById("optCur").checked; net.nodes=[]; net.links=[]; net.byId=new Map();
+  const add=(id,kind,ref)=>{ if(net.byId.has(id)) return net.byId.get(id); const n={id,kind,ref}; const q=net.pos.get(id); if(q){n.x=q.x;n.y=q.y;} net.nodes.push(n); net.byId.set(id,n); return n; };
+  for(const ri of netReactions()){ const r=RXN[ri]; add("r"+ri,"rxn",ri); const prim=new Set(r.p);
+    for(const [m,c] of r.s){ if(!showCur&&!prim.has(m)) continue; add("m"+m,"met",m); net.links.push(c<0?{s:"m"+m,t:"r"+ri,rev:r.lb<0}:{s:"r"+ri,t:"m"+m,rev:r.lb<0}); } }
+  for(const l of net.links){ l.source=net.byId.get(l.s); l.target=net.byId.get(l.t); }
+  const ring=RINGI.filter(i=>net.byId.has("m"+i));
+  if(ring.length>=8) ring.forEach((i,k)=>{ const a=-Math.PI/2+k*2*Math.PI/ring.length, n=net.byId.get("m"+i); n.fx=500+250*Math.cos(a); n.fy=380+250*Math.sin(a); n.x=n.fx; n.y=n.fy; n.inner=true; });
+  for(const n of net.nodes) if(n.x==null){ n.x=500+(Math.random()-.5)*600; n.y=380+(Math.random()-.5)*500; }
+}
+function layoutNet(){
+  const N=net.nodes,L=net.links,cx=500,cy=380,iter=N.length>400?250:400, ringOn=N.some(n=>n.fx!=null);
+  const nb=new Map(N.map(n=>[n,[]])); for(const l of L){nb.get(l.source).push(l.target);nb.get(l.target).push(l.source);}
+  for(const n of N) if(n.kind==="rxn"&&!net.pos.has(n.id)){ const ns=nb.get(n); if(ns.length){ n.x=ns.reduce((a,b)=>a+b.x,0)/ns.length+(Math.random()-.5)*20; n.y=ns.reduce((a,b)=>a+b.y,0)/ns.length+(Math.random()-.5)*20; } }
+  for(let it=0;it<iter;it++){ const k=0.9*(1-it/iter)+0.05;
+    for(const n of N){n.vx=0;n.vy=0;}
+    for(let i=0;i<N.length;i++) for(let j=i+1;j<N.length;j++){ const a=N[i],b=N[j]; const dx=a.x-b.x,dy=a.y-b.y,d2=dx*dx+dy*dy+.01; if(d2>160000) continue; const f=900/d2; a.vx+=dx*f;a.vy+=dy*f;b.vx-=dx*f;b.vy-=dy*f; }
+    for(const l of L){ const a=l.source,b=l.target,dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,f=(d-42)*.08; a.vx+=dx/d*f;a.vy+=dy/d*f;b.vx-=dx/d*f;b.vy-=dy/d*f; }
+    for(const n of N){ n.vx+=(cx-n.x)*.05; n.vy+=(cy-n.y)*.05; if(n.fx!=null){n.x=n.fx;n.y=n.fy;continue;}
+      if(ringOn&&!n.inner&&!(n.kind==="rxn"&&nb.get(n).some(q=>q.inner))){ const dx=n.x-cx,dy=n.y-cy,d=Math.hypot(dx,dy)||1; if(d<330){ n.vx+=dx/d*(330-d)*.3; n.vy+=dy/d*(330-d)*.3; } }
+      const sp=Math.hypot(n.vx,n.vy),cap=30*k; if(sp>cap){n.vx*=cap/sp;n.vy*=cap/sp;} n.x+=n.vx*k; n.y+=n.vy*k; } }
+  for(const n of N) net.pos.set(n.id,{x:n.x,y:n.y});
+}
+function renderNet(){
+  if(S.pw==null) return;
+  if(!net.nodes.length||net.pw!==S.pw){ net.pw=S.pw; buildNet(); layoutNet(); net.view=null; }
+  const focus=document.getElementById("optFocus").checked, lbl=document.getElementById("optRxnLbl").checked, any=S.metFC.size+S.geneFC.size>0;
+  const rel=new Set(); for(const n of net.nodes) if(n.kind==="rxn"&&rxnStatusHG(n.ref)!=="unrel"){ rel.add(n.id); RXN[n.ref].s.forEach(([m])=>rel.add("m"+m)); }
+  // clicked node: its reactions and the metabolites at their other ends (yellow)
+  const hs=new Set(), hl=new Set();
+  if(net.sel&&net.byId.has(net.sel)&&document.getElementById("netNb").checked){ const n0=net.byId.get(net.sel), adj=new Map();
+    for(const l of net.links){ for(const [a,b] of [[l.source,l.target],[l.target,l.source]]){ if(!adj.has(a)) adj.set(a,[]); adj.get(a).push(b); } }
+    const rx=n0.kind==="rxn"?[n0]:(adj.get(n0)||[]); hs.add(n0.id);
+    for(const r of rx){ hs.add(r.id); for(const m of adj.get(r)||[]) hs.add(m.id); }
+    for(const l of net.links){ const r=l.source.kind==="rxn"?l.source:l.target; if(rx.includes(r)) hl.add(l); } }
+  const dim=id=>focus&&any&&!rel.has(id)&&!hs.has(id);
+  let h=`<defs><marker id="arr" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="var(--edge)"/></marker><marker id="arrH" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="var(--ink)"/></marker></defs>`;
+  if(net.nodes.some(n=>n.fx!=null)) h+=`<circle cx="500" cy="380" r="250" fill="none" stroke="var(--edge)" stroke-width="1.5" stroke-dasharray="4 6" opacity=".6"/>`;
+  for(const l of net.links){ const a=l.source,b=l.target, met=a.kind==="met"?a:b, rx=a.kind==="rxn"?a:b, hot=S.metFC.has(met.ref)||rxnGeneHits(rx.ref).length>0;
+    const rr=b.kind==="met"?13:7,dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1;
+    const yl=hl.has(l); h+=`<line x1="${f1(a.x)}" y1="${f1(a.y)}" x2="${f1(b.x-dx/d*rr)}" y2="${f1(b.y-dy/d*rr)}" stroke="${yl?"var(--sel)":hot?"var(--ink)":"var(--edge)"}" stroke-width="${yl?3:hot?1.6:1}" ${l.rev?'stroke-dasharray="4 2"':""} marker-end="url(#${hot?"arrH":"arr"})" opacity="${dim(met.id)&&dim(rx.id)?.12:1}"/>`; }
+  for(const n of net.nodes){ const o=dim(n.id)?.15:1, ys=hs.has(n.id);
+    if(n.kind==="rxn"){ const gh=rxnGeneHits(n.ref), col=gh.length?fcColor(meanFC(gh)):null, isTr=!pwRxSet[S.pw].has(n.ref);
+      h+=`<g data-n="${n.id}" opacity="${o}" style="cursor:pointer"><rect x="${f1(n.x-6)}" y="${f1(n.y-6)}" width="12" height="12" rx="${isTr?6:2}" fill="${col||"var(--rxn)"}" ${ys?'stroke="var(--sel)" stroke-width="3"':col?'stroke="var(--ink)" stroke-width="1.5"':""}/>`;
+      if(lbl||col) h+=`<text x="${f1(n.x+9)}" y="${f1(n.y+4)}" style="font-size:calc(10px*var(--fs));fill:${col||"var(--muted)"};font-weight:${col?700:400}">${esc(RXN[n.ref].label)}</text>`; h+=`</g>`; }
+    else { const hit=S.metFC.has(n.ref), v=S.metFC.get(n.ref), rad=hit?12:(CUR.has(n.ref)?6:9);
+      h+=`<g data-n="${n.id}" opacity="${o}" style="cursor:pointer"><circle cx="${f1(n.x)}" cy="${f1(n.y)}" r="${rad}" fill="${hit?fcColor(v):"var(--met)"}" stroke="${ys?"var(--sel)":hit?"var(--ink)":"var(--metStroke)"}" stroke-width="${ys?3.5:hit?2:1}"/><text x="${f1(n.x)}" y="${f1(n.y-rad-4)}" text-anchor="middle" style="font-weight:${hit?700:500}">${esc(mLabel(n.ref))}${hit&&v!=null?" ("+fmt(v)+")":""}</text></g>`; } }
+  svgN.style.setProperty("--fs",FS.net); svgN.innerHTML=h;
+  if(!net.view) net.view=fitVB(svgN,bboxOf(net.nodes.map(n=>[n.x,n.y])),50);
+  svgN.setAttribute("viewBox",`${net.view.x} ${net.view.y} ${net.view.w} ${net.view.h}`);
+  const rx=netReactions();
+  document.getElementById("kpis").innerHTML=[["Reactions",rx.length],["Metabolite nodes",net.nodes.filter(n=>n.kind==="met").length],["Edges",net.links.length],["Metabolite hits",net.nodes.filter(n=>n.kind==="met"&&S.metFC.has(n.ref)).length],["Gene-hit reactions",rx.filter(r=>rxnGeneHits(r).length).length],["Reactions touched",rx.filter(r=>rxnStatusHG(r)!=="unrel").length]].map(([a,b])=>`<div class="kpi"><b>${b}</b><span>${a}</span></div>`).join("");
+}
+(()=>{ let nd=null;
+  svgN.addEventListener("mousedown",e=>{ const g=e.target.closest("[data-n]"); if(g){ nd={n:net.byId.get(g.dataset.n),moved:false,x:e.clientX,y:e.clientY}; e.stopImmediatePropagation(); } },true);
+  window.addEventListener("mousemove",e=>{ if(!nd) return; if(Math.hypot(e.clientX-nd.x,e.clientY-nd.y)>3) nd.moved=true; if(!nd.moved) return;
+    const r=svgN.getBoundingClientRect(), v=net.view, x=v.x+(e.clientX-r.left)/r.width*v.w, y=v.y+(e.clientY-r.top)/r.height*v.h;
+    nd.n.x=x; nd.n.y=y; if(nd.n.fx!=null){nd.n.fx=x;nd.n.fy=y;} net.pos.set(nd.n.id,{x,y}); renderNet(); });
+  window.addEventListener("mouseup",()=>{ if(nd&&!nd.moved){ const n=nd.n; net.sel=n.id; showDetail("detailNet",n.kind==="rxn"?"r":"m",n.ref); renderNet(); } nd=null; });
+  panZoom(svgN,()=>net.view,v=>{net.view=v;svgN.setAttribute("viewBox",`${v.x} ${v.y} ${v.w} ${v.h}`);},()=>{ if(net.sel){ net.sel=null; renderNet(); } });
+})();
+const rebuildNet=()=>{ net.nodes=[]; net.pw=null; renderNet(); };
+document.getElementById("optCur").onchange=rebuildNet; document.getElementById("optTr").onchange=rebuildNet;
+document.getElementById("optFocus").onchange=renderNet; document.getElementById("optRxnLbl").onchange=renderNet; document.getElementById("netNb").onchange=renderNet;
+document.getElementById("relayout").onclick=()=>{ net.pos.clear(); rebuildNet(); };
+document.getElementById("fit").onclick=()=>{ net.view=null; renderNet(); };
+
+// =====================================================================
+// details
+// =====================================================================
+const LK={bigg_m:v=>`http://bigg.ucsd.edu/universal/metabolites/${v}`,bigg_r:v=>`http://bigg.ucsd.edu/universal/reactions/${v}`,kegg:v=>`https://www.kegg.jp/entry/${v}`,hmdb:v=>`https://hmdb.ca/metabolites/${v}`,
+  chebi:v=>`https://www.ebi.ac.uk/chebi/searchId.do?chebiId=${v}`,pubchem:v=>`https://pubchem.ncbi.nlm.nih.gov/compound/${v}`,uniprot:v=>`https://www.uniprot.org/uniprotkb/${v}`,ens:v=>`https://www.ensembl.org/Homo_sapiens/Gene/Summary?g=${v}`,
+  entrez:v=>`https://www.ncbi.nlm.nih.gov/gene/${v}`,atlasM:v=>`https://metabolicatlas.org/explore/Human-GEM/gem-browser/metabolite/${v}`,atlasR:v=>`https://metabolicatlas.org/explore/Human-GEM/gem-browser/reaction/${v}`};
+const lk=(f,v)=>v?String(v).split(";").filter(Boolean).map(x=>`<a href="${LK[f](encodeURIComponent(x).replace(/%3A/g,":"))}" target="_blank" rel="noopener">${esc(x)}</a>`).join(", "):"—";
+const geneList=gs=>gs.map(g=>S.geneFC.has(g)?`<b style="color:${fcColor(S.geneFC.get(g))}">${esc(gSym(g))} ${fmt(S.geneFC.get(g))}</b>`:esc(gSym(g))).join(", ")||"—";
+function eqn(ri){ const r=RXN[ri], side=s=>r.s.filter(([,c])=>s*c>0).map(([m,c])=>`${Math.abs(c)!==1?Math.abs(c)+" ":""}${S.metFC.has(m)?"<b>"+esc(mLabel(m))+"</b>":esc(mLabel(m))}`).join(" + "); return `${side(-1)} ${r.lb<0?"⇌":"→"} ${side(1)}`; }
+const gprHtml=ri=>esc(RXN[ri].gpr).replace(/#(\d+)/g,(_,g)=>S.geneFC.has(+g)?`<b style="color:${fcColor(S.geneFC.get(+g))}">${esc(gSym(+g))}</b>`:esc(gSym(+g)));
+const pwLinks=ids=>[...new Set(ids)].map(k=>`<a href="#" data-gop="${k}">${esc(pwDisp(PW[k]))}</a>`).join("<br>")||"— (transport / exchange only)";
+function showDetail(boxId,kind,i,ids){
+  const d=document.getElementById(boxId); let h=`<button class="x">×</button>`;
+  if(kind==="m"){ const m=MET[i], rx=ids&&ids.length>1?[...new Set(ids.flatMap(x=>metRx[x]))]:metRx[i];
+    h+=`<h3>${esc(mName(i))} <span class="tag">${ids&&ids.length>1?"all compartments: "+ids.map(x=>MET[x][3]).join(", "):COMP[m[3]]||m[3]}</span></h3>${S.metFC.has(i)?`<div class="fc" style="color:${fcColor(S.metFC.get(i))}">Input value: ${fmt(S.metFC.get(i))}</div>`:""}
+    <dl><dt>Human-GEM</dt><dd>${lk("atlasM",m[0])} <span class="hint">${esc(m[1])}</span></dd><dt>BiGG</dt><dd>${lk("bigg_m",m[5])}</dd><dt>Recon3D</dt><dd>${esc(m[6]||"—")}</dd><dt>KEGG</dt><dd>${lk("kegg",m[7])}</dd><dt>HMDB</dt><dd>${lk("hmdb",m[8])}</dd><dt>ChEBI</dt><dd>${lk("chebi",m[9])}</dd><dt>PubChem</dt><dd>${lk("pubchem",m[10])}</dd><dt>Formula</dt><dd>${esc(m[4])}</dd><dt>Role</dt><dd>${CUR.has(i)?"cofactor / currency":"main metabolite"}</dd></dl>
+    <b>Pathway maps</b><div>${pwLinks(rx.flatMap(r=>rxPw.get(r)||[]))}</div>
+    <b>${rx.length} reactions</b><ul>${rx.slice(0,40).map(r=>`<li><a href="#" data-gor="${r}">${esc(RXN[r].label)}</a> ${esc(RXN[r].name)}</li>`).join("")}${rx.length>40?`<li>… ${rx.length-40} more</li>`:""}</ul>`;
+  } else if(kind==="r"){ const r=RXN[i];
+    h+=`<h3>${esc(r.label)} — ${esc(r.name)}</h3><div style="margin:6px 0">${eqn(i)}</div>
+    <dl><dt>Human-GEM</dt><dd>${lk("atlasR",r.id)}</dd><dt>BiGG</dt><dd>${lk("bigg_r",r.bigg)}</dd><dt>Recon3D</dt><dd>${esc(r.recon3d||"—")}</dd><dt>KEGG</dt><dd>${lk("kegg",r.kegg)}</dd><dt>EC</dt><dd>${esc(r.ec||"—")}</dd><dt>Subsystem</dt><dd>${esc(A.meta.subsystems[r.sub]||"—")}</dd><dt>Bounds</dt><dd>[${r.lb}, ${r.ub}]</dd><dt>GPR</dt><dd>${gprHtml(i)||"—"}</dd></dl>
+    <b>Pathway maps</b><div>${pwLinks(rxPw.get(i)||[])}</div>
+    ${r.g.length?`<b>Genes</b>`+r.g.map(g=>`<div>${S.geneFC.has(g)?"★ ":""}<a href="#" data-gog="${g}"><b>${esc(gSym(g))}</b></a> · ${lk("uniprot",GEN[g][3])} · ${lk("ens",GEN[g][0])}</div>`).join(""):""}`;
+  } else { const g=GEN[i], rx=genRx[i];
+    h+=`<h3>${esc(g[1])}</h3><div class="hint">${esc(g[2])}</div>${S.geneFC.has(i)?`<div class="fc" style="color:${fcColor(S.geneFC.get(i))}">Input value: ${fmt(S.geneFC.get(i))}</div>`:""}
+    <dl><dt>Ensembl</dt><dd>${lk("ens",g[0])}</dd><dt>UniProt</dt><dd>${lk("uniprot",g[3])}</dd><dt>Entrez</dt><dd>${lk("entrez",g[4])}</dd><dt>Aliases</dt><dd>${esc(g[5]||"—")}</dd></dl>
+    <b>Pathway maps</b><div>${pwLinks(rx.flatMap(r=>rxPw.get(r)||[]))}</div><b>${rx.length} reactions</b><ul>${rx.slice(0,40).map(r=>`<li><a href="#" data-gor="${r}">${esc(RXN[r].label)}</a> ${esc(RXN[r].name)}</li>`).join("")}</ul>`; }
+  d.innerHTML=h; d.style.display="block"; wireDetail(d,boxId);
+}
+function wireDetail(d,boxId){
+  d.querySelector(".x").onclick=()=>d.style.display="none";
+  d.querySelectorAll("[data-gop]").forEach(a=>a.onclick=e=>{e.preventDefault(); selectPw(+a.dataset.gop);});
+  d.querySelectorAll("[data-gor]").forEach(a=>a.onclick=e=>{e.preventDefault(); showDetail(boxId,"r",+a.dataset.gor);});
+  d.querySelectorAll("[data-gog]").forEach(a=>a.onclick=e=>{e.preventDefault(); showDetail(boxId,"g",+a.dataset.gog);});
+}
+function openDetailFromTable(kind,i){
+  if(kind==="r"&&!pwRxSet[S.pw].has(i)&&!PW[S.pw].transport.includes(i)){ const ps=rxPw.get(i); if(ps&&ps.length) selectPw(ps[0]); }
+  switchTab("map"); showDetail("detailMap",kind,i);
+}
+
+// =====================================================================
+// tables
+// =====================================================================
+const LIMIT=400;
+function sortable(tbl,rows,cols,init,countEl,total){
+  let key=init,dir=-1;
+  const draw=()=>{ const rs=[...rows].sort((a,b)=>{const x=cols[key].v(a),y=cols[key].v(b);return(x>y?1:x<y?-1:0)*dir;}).slice(0,LIMIT);
+    tbl.innerHTML=`<thead><tr>${cols.map((c,i)=>`<th data-i="${i}">${c.h}${i===key?(dir>0?" ▲":" ▼"):""}</th>`).join("")}</tr></thead><tbody>${rs.map(r=>`<tr class="${r._hl?"hl":""}" ${r._click||""}>${cols.map(c=>`<td class="${c.num?"num":""}">${c.f?c.f(r):esc(c.v(r))}</td>`).join("")}</tr>`).join("")}</tbody>`;
+    tbl.querySelectorAll("th").forEach(th=>th.onclick=()=>{const i=+th.dataset.i;if(i===key)dir=-dir;else{key=i;dir=cols[i].num?-1:1;}draw();});
+    tbl.querySelectorAll("[data-open]").forEach(a=>a.onclick=e=>{e.preventDefault();e.stopPropagation();const [k,i]=a.dataset.open.split(":");openDetailFromTable(k,+i);});
+    tbl.querySelectorAll("tr[data-pw]").forEach(tr=>tr.onclick=()=>{selectPw(+tr.dataset.pw);switchTab("map");});
+    if(countEl) document.getElementById(countEl).textContent=`${rows.length.toLocaleString()} of ${total.toLocaleString()}${rows.length>LIMIT?` · showing first ${LIMIT}, filter to narrow`:""}`; };
+  draw();
+}
+const scopeRxns=()=>S.scope==="pw"?[...PW[S.pw].rxns,...PW[S.pw].transport]:[...inMaps];
+function renderOverview(){
+  const q=document.getElementById("qOv").value.toLowerCase();
+  const rows=PW.filter(p=>!q||pwDisp(p).toLowerCase().includes(q)||p.category.toLowerCase().includes(q)).map(p=>({...p,e:ENR[p.id],_hl:ENR[p.id].mh||ENR[p.id].gg,_click:`data-pw="${p.id}" style="cursor:pointer"`}));
+  const pf=v=>v>=1?"—":v<1e-3?v.toExponential(1):v.toFixed(3);
+  sortable(document.getElementById("tblOv"),rows,[
+    {h:"Pathway map",v:r=>pwDisp(r),f:r=>`<b>${esc(pwDisp(r))}</b>${r.subsystems.length>1?`<div class="hint">merged: ${esc(r.subsystems.slice(1).join("; "))}</div>`:""}`},
+    {h:"Category",v:r=>r.category},{h:"Reactions",v:r=>r.rxns.length,num:1},
+    {h:"Metabolite hits",v:r=>r.e.mh,num:1},{h:"Gene hits",v:r=>r.e.gg,num:1},
+    {h:"Total hits",v:r=>r.e.mh+r.e.gg,num:1},
+    {h:"p (metabolites)",v:r=>-r.e.pm,num:1,f:r=>pf(r.e.pm)},{h:"p (genes)",v:r=>-r.e.pg,num:1,f:r=>pf(r.e.pg)},
+  ],5);
+}
+function renderNodes(){
+  const q=document.getElementById("qNodes").value.toLowerCase(), only=document.getElementById("nodesHitOnly").checked, rx=scopeRxns();
+  const deg=new Map(),prod=new Map(),cons=new Map(); for(const ri of rx) for(const [m,c] of RXN[ri].s){ deg.set(m,(deg.get(m)||0)+1); const t=c<0?cons:prod; t.set(m,(t.get(m)||0)+1); }
+  const rows=[...deg.keys()].map(i=>({i,deg:deg.get(i),inn:prod.get(i)||0,out:cons.get(i)||0,_hl:S.metFC.has(i),fc:S.metFC.get(i)}))
+    .filter(r=>(!only||r._hl)&&(!q||(mName(r.i)+" "+MET[r.i].join(" ")).toLowerCase().includes(q)));
+  sortable(document.getElementById("tblNodes"),rows,[
+    {h:"Metabolite",v:r=>mName(r.i),f:r=>`<a href="#" data-open="m:${r.i}"><b>${esc(mName(r.i))}</b></a>${CUR.has(r.i)?' <span class="tag">cofactor</span>':""}`},
+    {h:"Comp.",v:r=>MET[r.i][3],f:r=>esc(COMP[MET[r.i][3]]||MET[r.i][3])},
+    {h:"Input",v:r=>r._hl?(r.fc??0):-99,num:1,f:r=>r._hl?`<span class="fc" style="color:${fcColor(r.fc)}">${fmt(r.fc)}</span>`:""},
+    {h:"Degree",v:r=>r.deg,num:1},{h:"Produced by",v:r=>r.inn,num:1},{h:"Consumed by",v:r=>r.out,num:1},
+    {h:"Human-GEM",v:r=>MET[r.i][0],f:r=>`<span class="mono">${lk("atlasM",MET[r.i][0])}</span>`},
+    {h:"BiGG",v:r=>MET[r.i][5],f:r=>`<span class="mono">${lk("bigg_m",MET[r.i][5])}</span>`},
+    {h:"KEGG",v:r=>MET[r.i][7],f:r=>`<span class="mono">${lk("kegg",MET[r.i][7])}</span>`},
+    {h:"HMDB",v:r=>MET[r.i][8],f:r=>`<span class="mono">${lk("hmdb",MET[r.i][8])}</span>`},
+    {h:"ChEBI",v:r=>MET[r.i][9],f:r=>`<span class="mono">${lk("chebi",MET[r.i][9])}</span>`},
+  ],3,"nodesCount",deg.size);
+}
+function renderRxns(){
+  const q=document.getElementById("qRxns").value.toLowerCase(), only=document.getElementById("rxnHitOnly").checked, rx=scopeRxns();
+  const rows=rx.map(i=>{const st=rxnStatusHG(i);return {i,st,_hl:st!=="unrel"};}).filter(r=>(!only||r._hl)&&(!q||(RXN[r.i].name+" "+RXN[r.i].label+" "+RXN[r.i].id+" "+RXN[r.i].bigg+" "+RXN[r.i].g.map(gSym).join(" ")).toLowerCase().includes(q)));
+  sortable(document.getElementById("tblRxns"),rows,[
+    {h:"Reaction",v:r=>RXN[r.i].label,f:r=>`<a href="#" data-open="r:${r.i}"><b>${esc(RXN[r.i].label)}</b></a><div class="hint">${esc(RXN[r.i].name)}</div>`},
+    {h:"Status",v:r=>rank[r.st],num:1,f:r=>({dys:"gene hit",rel:"metabolite hit",unrel:""})[r.st]},
+    {h:"Equation",v:r=>RXN[r.i].s.length,f:r=>eqn(r.i)},{h:"GPR",v:r=>RXN[r.i].gpr,f:r=>gprHtml(r.i)},
+    {h:"Human-GEM",v:r=>RXN[r.i].id,f:r=>`<span class="mono">${lk("atlasR",RXN[r.i].id)}</span>`},
+    {h:"BiGG",v:r=>RXN[r.i].bigg,f:r=>`<span class="mono">${lk("bigg_r",RXN[r.i].bigg)}</span>`},
+    {h:"KEGG",v:r=>RXN[r.i].kegg||"",f:r=>`<span class="mono">${lk("kegg",RXN[r.i].kegg)}</span>`},
+    {h:"Subsystem",v:r=>A.meta.subsystems[RXN[r.i].sub]||""},
+  ],1,"rxnCount",rx.length);
+}
+function renderGenes(){
+  const q=document.getElementById("qGenes").value.toLowerCase(), only=document.getElementById("geneHitOnly").checked, rx=scopeRxns();
+  const cnt=new Map(); for(const ri of rx) for(const g of RXN[ri].g) cnt.set(g,(cnt.get(g)||0)+1);
+  const rows=[...cnt.keys()].map(i=>({i,n:cnt.get(i),_hl:S.geneFC.has(i),fc:S.geneFC.get(i)})).filter(r=>(!only||r._hl)&&(!q||GEN[r.i].join(" ").toLowerCase().includes(q)));
+  sortable(document.getElementById("tblGenes"),rows,[
+    {h:"Symbol",v:r=>gSym(r.i),f:r=>`<a href="#" data-open="g:${r.i}"><b>${esc(gSym(r.i))}</b></a>`},{h:"Name",v:r=>GEN[r.i][2]},
+    {h:"Input",v:r=>r._hl?(r.fc??0):-99,num:1,f:r=>r._hl?`<span class="fc" style="color:${fcColor(r.fc)}">${fmt(r.fc)}</span>`:""},
+    {h:"Reactions",v:r=>r.n,num:1},
+    {h:"Ensembl",v:r=>GEN[r.i][0],f:r=>`<span class="mono">${lk("ens",GEN[r.i][0])}</span>`},{h:"UniProt",v:r=>GEN[r.i][3],f:r=>`<span class="mono">${lk("uniprot",GEN[r.i][3])}</span>`},
+    {h:"Entrez",v:r=>GEN[r.i][4],f:r=>`<span class="mono">${lk("entrez",GEN[r.i][4])}</span>`},
+  ],2,"geneCount",cnt.size);
+}
+function bars(svgEl,items,colorOf,o={}){
+  const w=Math.max(300,svgEl.parentNode.clientWidth-26), rowH=21, lw=Math.min(230,w*.45), h=items.length*rowH+8, max=Math.max(1e-9,...items.map(i=>i.v));
+  svgEl.setAttribute("width",w); svgEl.setAttribute("height",h);
+  svgEl.innerHTML=items.map((it,i)=>{ const y=i*rowH+4, bw=(w-lw-50)*it.v/max, lbl=it.label.length>34?it.label.slice(0,33)+"…":it.label, on=o.sel!=null&&it.k===o.sel;
+    return `<g ${it.k!=null?`data-k="${it.k}" class="brow${on?" on":""}"`:""}><rect class="bg" x="0" y="${y}" width="${w}" height="${rowH}" rx="4"/><text class="lbl" x="${lw-8}" y="${y+13}" text-anchor="end" style="${it.hl?"fill:var(--ink);font-weight:700":""}">${esc(lbl)}</text><rect x="${lw}" y="${y+3}" width="${Math.max(2,bw)}" height="${rowH-8}" rx="3" fill="${colorOf(it)}"/><text x="${lw+bw+6}" y="${y+13}">${o.fmt?o.fmt(it.v):it.v}</text></g>`; }).join("");
+  if(o.onClick) svgEl.querySelectorAll("[data-k]").forEach(g=>g.onclick=()=>o.onClick(g.dataset.k));
+}
+
+// =====================================================================
+// Hubs: closeness of each metabolite / gene to the dysregulated nodes
+// =====================================================================
+// Graph over all Human-GEM reactions except pure transport: metabolites with compartments merged and cofactors removed, linked to their
+// reactions (bipartite). One reaction step = distance 1 (metabolite -> reaction -> metabolite, or reaction -> metabolite -> reaction).
+// Score of a hub = sum over dysregulated nodes within the maximum distance of (1/d), counted twice when a shortest path
+// enters that node through a dysregulated node of the other kind (a gene-hit reaction for metabolites, a hit metabolite for reactions).
+let HG=null;
+function hubGraph(){ if(HG) return HG;
+  // Cofactors, plus acetyl-CoA (a currency metabolite for distances: it would link everything that is acetylated)
+  const curB=new Set([...CUR].map(baseOf)); MET.forEach((m,i)=>{ if(m[1]==="acetyl-CoA") curB.add(baseOf(i)); });
+  const bid=new Map(), bases=[], metB=new Int32Array(MET.length).fill(-1);
+  MET.forEach((m,i)=>{ const b=baseOf(i); if(curB.has(b)) return; if(!bid.has(b)){ bid.set(b,bases.length); bases.push([]); } const k=bid.get(b); bases[k].push(i); metB[i]=k; });
+  const nB=bases.length, bR=bases.map(()=>[]), rB=RXN.map(()=>[]);
+  // Left out: pure transport (every metabolite only changes compartment, e.g. antiporters swapping two amino acids) and the
+  // subsystems the maps also exclude (transport, pool, artificial/biomass, exchange): with compartments merged they would put
+  // unrelated metabolites one step apart.
+  // Protein assembly / degradation and peptide hydrolysis are left out too: each consumes or releases several amino acids at once.
+  const exSub=new Set([...(A.meta.excluded||[]),"Protein assembly","Protein degradation","Peptide metabolism"].map(n=>A.meta.subsystems.indexOf(n)).filter(i=>i>=0));
+  RXN.forEach((r,ri)=>{ if(exSub.has(r.sub)) return; const net=new Map(); for(const [m,c] of r.s){ const b=baseOf(m); net.set(b,(net.get(b)||0)+c); }
+    if([...net.values()].every(v=>Math.abs(v)<1e-9)) return;
+    const s=new Set(); for(const [m] of r.s) if(metB[m]>=0) s.add(metB[m]); if(s.size<2) return; for(const k of s){ rB[ri].push(k); bR[k].push(ri); } });
+  return HG={bases,metB,bR,rB,nB,N:nB+RXN.length};
+}
+const nbOf=u=>u<HG.nB?HG.bR[u].map(r=>r+HG.nB):HG.rB[u-HG.nB];
+function bfs(src,maxD){ const d=new Int16Array(HG.N).fill(-1); let fr=[];
+  for(const s of src) if(d[s]<0){ d[s]=0; fr.push(s); }
+  for(let k=1;k<=maxD&&fr.length;k++){ const nx=[]; for(const u of fr) for(const v of nbOf(u)) if(d[v]<0){ d[v]=k; nx.push(v); } fr=nx; }
+  return d; }
+const hubD=()=>+document.getElementById("hubDist").value||4;
+function hubHits(){ const G=hubGraph(), hm=new Set(), hr=new Set();
+  for(const m of S.metFC.keys()) if(G.metB[m]>=0) hm.add(G.metB[m]);
+  RXN.forEach((r,ri)=>{ if(G.rB[ri].length&&r.g.some(g=>S.geneFC.has(g))) hr.add(G.nB+ri); });
+  return {hm,hr}; }
+let HUBC=null;   // cache: {key, met: Float64Array, met1, gene: Map}
+function hubScores(){
+  const G=hubGraph(), D=hubD(), key=[...S.metFC.keys()].join()+"|"+[...S.geneFC.keys()].join()+"|"+D;
+  if(HUBC&&HUBC.key===key) return HUBC;
+  const {hm,hr}=hubHits(), met=new Float64Array(G.nB), met1=new Int32Array(G.nB), gene=new Map(), gene1=new Map();
+  // metabolite hubs: one BFS per hit metabolite, plus one per gene-hit reaction next to it (for the x2 rule)
+  for(const h of hm){ const dh=bfs([h],2*D), dr=G.bR[h].filter(r=>hr.has(G.nB+r)).map(r=>bfs([G.nB+r],2*D-1));
+    for(let v=0;v<G.nB;v++){ const e=dh[v]; if(e<=0) continue; const dbl=dr.some(x=>x[v]===e-1); met[v]+=(dbl?2:1)*2/e; if(e===2) met1[v]++; } }
+  // gene hubs: start from all reactions of the gene; targets are gene-hit reactions, x2 when a hit metabolite sits next to them on a shortest path
+  for(const t of hr){ const dt=bfs([t],2*D), dm=HG.rB[t-G.nB].filter(k=>hm.has(k)).map(k=>bfs([k],2*D-1));
+    GEN.forEach((g,gi)=>{ let e=1e9; for(const ri of genRx[gi]){ const x=dt[G.nB+ri]; if(x>=0&&x<e) e=x; } if(e===0||e>2*D) return;
+      const dbl=dm.some(x=>genRx[gi].some(ri=>dt[G.nB+ri]===e&&x[G.nB+ri]===e-1));
+      gene.set(gi,(gene.get(gi)||0)+(dbl?2:1)*2/e); if(e===2) gene1.set(gi,(gene1.get(gi)||0)+1); }); }
+  return HUBC={key,met,met1,gene,gene1,hm,hr};
+}
+const hubSt={sel:null,view:null};   // sel: "m<base>" or "g<gene>"
+function renderHubs(){
+  if(S.pw==null) return; const G=hubGraph(), H=hubScores();
+  const any=H.hm.size+H.hr.size>0;
+  document.getElementById("hubNote").textContent=any?"":"Enter identifiers to rank hubs: the score counts the dysregulated nodes near each metabolite or gene.";
+  let mi=[], gi=[];
+  if(S.scope==="pw"){ const bs=new Set([...pwMets[S.pw]].map(m=>G.metB[m]).filter(k=>k>=0)); mi=[...bs]; gi=[...pwGenes[S.pw]]; }
+  else { mi=[...Array(G.nB).keys()]; gi=[...H.gene.keys()]; }
+  const only=document.getElementById("hubHitOnly").checked, LIM=500;
+  const metItems=mi.filter(k=>H.met[k]>0).map(k=>{ const ids=G.bases[k], h=ids.find(i=>S.metFC.has(i)); return {k:"m"+k,label:mName(ids[0]),v:H.met[k],n1:H.met1[k],hl:h!=null,fc:h!=null?S.metFC.get(h):null}; })
+    .filter(it=>!only||it.hl).sort((a,b)=>b.v-a.v||b.n1-a.n1||a.label.localeCompare(b.label));
+  const geneItems=gi.filter(g=>H.gene.get(g)>0).map(g=>({k:"g"+g,label:gSym(g),v:H.gene.get(g),n1:H.gene1.get(g)||0,hl:S.geneFC.has(g),fc:S.geneFC.get(g)}))
+    .filter(it=>!only||it.hl).sort((a,b)=>b.v-a.v||b.n1-a.n1||a.label.localeCompare(b.label));
+  const cnt=a=>a.length>LIM?`· top ${LIM} of ${a.length}`:`· ${a.length}`;
+  document.getElementById("hubMetsN").textContent=cnt(metItems); document.getElementById("hubGenesN").textContent=cnt(geneItems);
+  metItems.splice(LIM); geneItems.splice(LIM);
+  if(!hubSt.sel||![...metItems,...geneItems].some(it=>it.k===hubSt.sel)&&!hubSt.keep){ hubSt.sel=(metItems[0]||geneItems[0]||{}).k||null; hubSt.view=null; }
+  const pick=k=>{ hubSt.sel=k; hubSt.keep=true; hubSt.view=null; hubSt.nsel=null; document.getElementById("detailHub").style.display="none"; renderHubs(); };
+  const opt={fmt:v=>v.toFixed(2),onClick:pick,sel:hubSt.sel};
+  bars(document.getElementById("hubMets"),metItems,it=>it.hl?fcColor(it.fc):"var(--rel)",opt);
+  bars(document.getElementById("hubGenes"),geneItems,it=>it.hl?fcColor(it.fc):"var(--rel)",opt);
+  renderHubGraph();
+}
+// the hub and every shortest path from it to each dysregulated node within the maximum distance
+function renderHubGraph(){
+  const G=hubGraph(), H=hubScores(), D=hubD(), svg=document.getElementById("hubNet"), ttl=document.getElementById("hubTitle"), k=hubSt.sel;
+  if(!k){ svg.innerHTML=""; ttl.textContent=""; return; }
+  const isM=k[0]==="m", id=+k.slice(1), src=isM?[id]:genRx[id].filter(ri=>G.rB[ri].length).map(ri=>G.nB+ri);
+  const dS=bfs(src,2*D), targets=[...(isM?H.hm:H.hr)].filter(t=>dS[t]>0);
+  let keep=new Set(src), edges=null, single=false;
+  for(const t of targets){ const dt=bfs([t],dS[t]); for(let u=0;u<G.N;u++) if(dS[u]>=0&&dt[u]>=0&&dS[u]+dt[u]===dS[t]) keep.add(u); }
+  if(keep.size>350){ single=true; keep=new Set(src); edges=[];   // too many: one shortest path per hit, through dysregulated nodes where possible
+    const hot=u=>H.hm.has(u)||H.hr.has(u);
+    for(const t of targets){ let c=t; keep.add(c); while(dS[c]>0){ const ps=nbOf(c).filter(v=>dS[v]===dS[c]-1); const p=ps.find(hot)??ps[0]; edges.push([p,c]); keep.add(p); c=p; } } }
+  if(!edges){ edges=[]; for(const u of keep) for(const v of nbOf(u)) if(keep.has(v)&&dS[v]===dS[u]+1) edges.push([u,v]); }
+  // radial layout: ring = distance from the hub, order within a ring follows the parents' angles
+  const rings=[]; for(const u of keep){ (rings[dS[u]]||(rings[dS[u]]=[])).push(u); }
+  const pos=new Map(), par=new Map(); for(const [u,v] of edges){ if(!par.has(v)) par.set(v,[]); par.get(v).push(u); }
+  let R=0; rings.forEach((ring,d)=>{ if(!ring) return;
+    if(d===0&&ring.length===1){ pos.set(ring[0],[0,0,0]); return; }
+    const ang=u=>{ const ps=(par.get(u)||[]).map(p=>pos.get(p)).filter(Boolean); if(!ps.length) return 0; const x=ps.reduce((a,p)=>a+Math.cos(p[2]),0), y=ps.reduce((a,p)=>a+Math.sin(p[2]),0); return Math.atan2(y,x); };
+    ring.sort((a,b)=>ang(a)-ang(b)); R=Math.max(R+(d===0?0:(d%2?95:120)),ring.length*30/(2*Math.PI));
+    const a0=ring.length>1?ang(ring[0]):ang(ring[0]); ring.forEach((u,i)=>{ const a=a0+i*2*Math.PI/ring.length; pos.set(u,[R*Math.cos(a),R*Math.sin(a),a]); }); });
+  const hitFC=u=>{ if(u<G.nB){ const h=G.bases[u].find(i=>S.metFC.has(i)); return h==null?undefined:S.metFC.get(h); } const gh=rxnGeneHits(u-G.nB); return gh.length?meanFC(gh):undefined; };
+  const isHit=u=>u<G.nB?H.hm.has(u):H.hr.has(u);
+  let h="";
+  // clicked node (same rule as the reaction network): its reactions and the metabolites at their other ends, in yellow
+  const hs=new Set(), he=new Set();
+  if(hubSt.nsel!=null&&keep.has(hubSt.nsel)&&document.getElementById("hubNb").checked){ const adj=new Map(); for(const e of edges) for(const [a,b] of [[e[0],e[1]],[e[1],e[0]]]){ if(!adj.has(a)) adj.set(a,[]); adj.get(a).push(b); }
+    const n0=hubSt.nsel, rx=n0>=G.nB?[n0]:(adj.get(n0)||[]); hs.add(n0); for(const r of rx){ hs.add(r); for(const m of adj.get(r)||[]) hs.add(m); }
+    edges.forEach((e,i)=>{ if(rx.includes(e[0])||rx.includes(e[1])) he.add(i); }); }
+  edges.forEach(([u,v],i)=>{ const a=pos.get(u), b=pos.get(v), hot=isHit(u)||isHit(v), yl=he.has(i); h+=`<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" stroke="${yl?"var(--sel)":hot?"var(--ink)":"var(--edge)"}" stroke-width="${yl?3:hot?1.6:1}"/>`; });
+  const srcSet=new Set(src);
+  for(const u of keep){ const [x,y]=pos.get(u), hit=isHit(u), v=hitFC(u), hub=srcSet.has(u), dist=dS[u]/2, ys=hs.has(u);
+    const tip=`<title>${hub?"hub":dS[u]%2===0?`distance ${dist} from the hub`:`reaction/metabolite step ${Math.ceil(dist)}`}</title>`;
+    if(u<G.nB){ const rad=hub?16:hit?12:8;
+      h+=`<g data-h="${u}">${tip}<circle cx="${f1(x)}" cy="${f1(y)}" r="${rad}" fill="${hit?fcColor(v):"var(--met)"}" stroke="${ys?"var(--sel)":hub?"var(--accent)":hit?"var(--ink)":"var(--metStroke)"}" stroke-width="${ys?4:hub?4:hit?2:1}"/><text x="${f1(x)}" y="${f1(y-rad-4)}" text-anchor="middle" style="font-weight:${hit||hub?700:500}">${esc(mName(G.bases[u][0]))}${hit&&v!=null?" ("+fmt(v)+")":""}</text></g>`; }
+    else { const ri=u-G.nB, col=hit?fcColor(v):null, s=hub?9:6;
+      h+=`<g data-h="${u}">${tip}<rect x="${f1(x-s)}" y="${f1(y-s)}" width="${2*s}" height="${2*s}" rx="2" fill="${col||"var(--rxn)"}" stroke="${ys?"var(--sel)":hub?"var(--accent)":col?"var(--ink)":"none"}" stroke-width="${ys?3:hub?3:1.5}"/><text x="${f1(x+s+3)}" y="${f1(y+4)}" style="font-size:calc(10px*var(--fs));fill:${col||"var(--muted)"};font-weight:${col||hub?700:400}">${esc(RXN[ri].label)}</text></g>`; } }
+  svg.style.setProperty("--fs",FS.net); svg.innerHTML=h;
+  const sc=isM?H.met[id]:H.gene.get(id)||0;
+  ttl.innerHTML=`<b>${esc(isM?mName(G.bases[id][0]):gSym(id))}</b> · score ${sc.toFixed(2)} · ${targets.length} dysregulated ${isM?"metabolite":"reaction"}${targets.length===1?"":"s"} within distance ${D} · ${keep.size} nodes${single?" (one shortest path per hit shown; too many to draw all)":" (all shortest paths)"}`;
+  if(!hubSt.view) hubSt.view=fitVB(svg,bboxOf([...pos.values()]),60);
+  svg.setAttribute("viewBox",`${hubSt.view.x} ${hubSt.view.y} ${hubSt.view.w} ${hubSt.view.h}`);
+}
+{ const svg=document.getElementById("hubNet");
+  panZoom(svg,()=>hubSt.view,v=>{ hubSt.view=v; svg.setAttribute("viewBox",`${v.x} ${v.y} ${v.w} ${v.h}`); },e=>{ const g=e.target.closest("[data-h]"); if(!g){ if(hubSt.nsel!=null){ hubSt.nsel=null; renderHubGraph(); } return; } const u=+g.dataset.h, G=hubGraph(); hubSt.nsel=u; renderHubGraph();
+    if(u<G.nB){ const ids=G.bases[u]; showDetail("detailHub","m",ids.find(i=>S.metFC.has(i))??ids[0],ids); } else showDetail("detailHub","r",u-G.nB); }); }
+
+// =====================================================================
+// wiring
+// =====================================================================
+function switchTab(t){ S.tab=t; document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===t)); document.querySelectorAll("section.tab").forEach(s=>s.classList.toggle("on",s.id==="t-"+t)); renderAll(); }
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>switchTab(b.dataset.t));
+var renderAll=function(){ if(S.pw==null) return; const t=S.tab;
+  if(t==="overview") renderOverview(); else if(t==="map") renderMap(); else if(t==="network") renderNet();
+  else if(t==="nodes") renderNodes(); else if(t==="hubs") renderHubs(); else if(t==="reactions") renderRxns(); else if(t==="genes") renderGenes(); };
+document.querySelectorAll("select.scope").forEach(s=>s.onchange=()=>{ S.scope=s.value; document.querySelectorAll("select.scope").forEach(o=>o.value=S.scope); renderAll(); });
+document.getElementById("apply").onclick=parseInput;
+document.getElementById("demo").onclick=()=>{ document.getElementById("input").value=DEMO; parseInput(); };
+document.getElementById("clear").onclick=()=>{ document.getElementById("input").value=""; parseInput(); };
+// identifier file: same structure as the text box (identifier, optional value); a header line without a number is skipped if unresolved
+const fileIn=document.getElementById("fileIn");
+function loadFile(f){ if(!f) return; f.text().then(t=>{ const ls=t.replace(/^\uFEFF/,"").split(/\r\n?|\n/), h=(ls[0]||"").split(/[\t,;]/);
+  if(h.length>1&&isNaN(parseFloat(h[1]))&&!resolve(h[0].trim())) ls.shift();
+  document.getElementById("input").value=ls.join("\n"); parseInput(); }); }
+document.getElementById("upload").onclick=()=>fileIn.click();
+fileIn.onchange=()=>{ loadFile(fileIn.files[0]); fileIn.value=""; };
+const inputEl=document.getElementById("input");
+inputEl.addEventListener("dragover",e=>{ e.preventDefault(); inputEl.style.borderColor="var(--accent)"; });
+inputEl.addEventListener("dragleave",()=>inputEl.style.borderColor="");
+inputEl.addEventListener("drop",e=>{ e.preventDefault(); inputEl.style.borderColor=""; loadFile(e.dataTransfer.files[0]); });
+// light / dark switch: follows the system until clicked, then remembers the choice
+const themeEl=document.getElementById("theme");
+const ICON_MOON='<svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+const ICON_SUN='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v2.5M12 20v2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M1.5 12H4M20 12h2.5M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></svg>';
+const isDark=()=>{ const t=document.documentElement.getAttribute("data-theme"); return t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches; };
+function paintThemeBtn(){ const d=isDark(); themeEl.innerHTML=d?ICON_SUN:ICON_MOON; themeEl.title=d?"Switch to light mode":"Switch to dark mode"; }
+function applyTheme(v){ if(v==="auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme",v);
+  try{ localStorage.setItem("pe-theme",v); }catch(_){}
+  paintThemeBtn(); readPal(); paintScale(); renderChips(); if(S.pw!=null) renderAll(); }
+themeEl.onclick=()=>applyTheme(isDark()?"light":"dark");
+document.getElementById("pwSearch").oninput=renderPwList; document.getElementById("pwHitsOnly").onchange=renderPwList;
+document.getElementById("qOv").oninput=renderOverview;
+["qNodes","nodesHitOnly"].forEach(i=>document.getElementById(i).oninput=renderNodes);
+["qRxns","rxnHitOnly"].forEach(i=>document.getElementById(i).oninput=renderRxns);
+["qGenes","geneHitOnly"].forEach(i=>document.getElementById(i).oninput=renderGenes);
+document.getElementById("hubDist").onchange=()=>{ hubSt.view=null; renderHubs(); };
+document.getElementById("hubNb").onchange=renderHubGraph;
+document.getElementById("hubHitOnly").onchange=()=>{ hubSt.keep=false; hubSt.view=null; renderHubs(); };
+window.addEventListener("resize",()=>{ if(S.tab==="hubs") renderHubs(); });
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{ paintThemeBtn(); readPal(); paintScale(); renderChips(); renderAll(); });
+function paintScale(){ document.getElementById("scale").style.background=`linear-gradient(90deg,${fcColor(-2.5)},${fcColor(-1)},${css("--neutral")},${fcColor(1)},${fcColor(2.5)})`; }
+{ let t="auto"; try{ t=localStorage.getItem("pe-theme")||"auto"; }catch(_){} if(t!=="auto") document.documentElement.setAttribute("data-theme",t); paintThemeBtn(); readPal(); paintScale(); }
+
+// deep links: #pw=<id or name>&tab=<tab>&sp=<node spacing>&whole=1
+function readHash(){ const h=new URLSearchParams(location.hash.slice(1)); const q=h.get("pw");
+  let pw=null; if(q!=null){ pw=/^\d+$/.test(q)?+q:(PW.find(p=>pwDisp(p).toLowerCase().includes(q.toLowerCase()))||{}).id; }
+  return {pw:pw??null, tab:h.get("tab"), sp:h.get("sp"), whole:h.get("whole")==="1"}; }
+function writeHash(){ history.replaceState(null,"",`#pw=${S.pw}&tab=${S.tab}${mapSpEl.value!=="1.75"?`&sp=${mapSpEl.value}`:""}${S.whole?"&whole=1":""}`); }
+document.getElementById("input").value=DEMO;
+const H=readHash();
+const firstPw=H.pw??(PW.find(p=>p.name.startsWith("Tricarboxylic"))||PW[0]).id;
+if(H.tab&&document.getElementById("t-"+H.tab)){ S.tab=H.tab; document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===S.tab)); document.querySelectorAll("section.tab").forEach(x=>x.classList.toggle("on",x.id==="t-"+S.tab)); }
+if(H.sp&&[...mapSpEl.options].some(o=>o.value===H.sp)){ mapSpEl.value=H.sp; mapSpPrev=+H.sp; }
+setWhole(H.whole); parseInput(); selectPw(firstPw);
+const _ra=renderAll; renderAll=function(){ _ra(); if(S.pw!=null) writeHash(); };
+document.querySelector("#pwList .pw.sel")?.scrollIntoView({block:"center"});
+</script>
+</body>
+</html>

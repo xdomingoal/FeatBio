@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tutorial · FeatBio</title>
+<meta name="description" content="FeatBio: pathway and feature enrichment for human metabolism (Human-GEM, Recon3D, BiGG).">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container-custom">
+    <a href="index.html" class="site-logo">
+      <img class="logo-icon" src="assets/logo.svg" alt="">
+      <span class="logo-text">FeatBio</span>
+    </a>
+    <nav class="main-nav"><a href="index.html">Home</a><a href="pathway-enrichment.html">Pathway enrichment</a><a href="feature-enrichment.html">Feature Enrichment</a><a href="tutorial.html" class="active" aria-current="page">Tutorial</a><a href="about.html">About</a></nav>
+  </div>
+</header>
+
+<main class="site-main">
+<section class="page container-custom">
+  <h1>Tutorial</h1>
+  <p class="lead">How to use FeatBio: <a href="#pathway">Pathway enrichment</a>, for lists of metabolites and genes, and <a href="#feature">Feature Enrichment</a>, for untargeted LC-MS data.
+  Everything runs in your browser: your data is never uploaded to a server.</p>
+
+  <h2 id="pathway">Pathway enrichment</h2>
+
+  <h2>1. Enter your identifiers</h2>
+  <p>Type or paste one identifier per line in <strong>Your identifiers</strong>, optionally followed by a value (log2 fold change) after a tab, comma or space. Then click <strong>Highlight</strong>. You can also click <strong>Upload file…</strong>, or drop a <code>.txt</code>, <code>.tsv</code> or <code>.csv</code> file with the same structure onto the box; a header line is skipped automatically.</p>
+  <ul>
+    <li><strong>Metabolites:</strong> Human-GEM (<code>MAM…</code>), BiGG / Recon3D, KEGG, HMDB, ChEBI, PubChem, MetaNetX or name. Add <code>[m]</code> or <code>_m</code> to select one compartment, e.g. <code>citrate[m]</code> or <code>oaa_m</code>.</li>
+    <li><strong>Genes / proteins:</strong> gene symbol, Ensembl, UniProt or Entrez.</li>
+  </ul>
+  <p>The <strong>Matched</strong> list shows what each identifier was mapped to. Click <strong>Load demo</strong> for an example.</p>
+
+  <h2>2. Pick a pathway</h2>
+  <p>The pathway list on the left shows <span data-stat="maps">…</span> pathway maps built from the Human-GEM subsystems. Red badges count your metabolite hits and brown badges your gene hits. Search by pathway, metabolite or gene name, or tick <strong>Only pathways with hits</strong>. The <strong>Pathways overview</strong> tab ranks all pathways with a one-sided hypergeometric enrichment test (not corrected for multiple testing).</p>
+
+  <h2>3. Pathway map</h2>
+  <p>Every reaction of the pathway, laid out on an orthogonal grid with detected cycles (such as the Krebs cycle) drawn as circles. Reactions between the same main metabolites are merged into one edge labelled GeneA/GeneB; click it to list the individual reactions.</p>
+  <ul>
+    <li><strong>Colours:</strong> dysregulated metabolites are filled by log2FC (red up, blue down); reactions of your genes are coloured by their log2FC; grey marks reactions touching a hit; dashed edges are transport between compartments.</li>
+    <li><strong>Click</strong> a node, an edge or a label to open its details (identifiers, links to databases, pathways and reactions). With <strong>Highlight neighbours</strong> on, its edges and neighbours turn yellow.</li>
+    <li><strong>Whole map</strong> shows the full pathway instead of zooming to your hits. <strong>Dim unrelated</strong> fades everything not connected to a hit (on by default when the pathway has hits).</li>
+    <li><strong>Node spacing</strong> spreads the nodes apart; <strong>A+ / A−</strong> changes the text size; <strong>Cofactors</strong> and <strong>Linked transport</strong> show or hide those reactions.</li>
+    <li>Scroll to zoom and drag to move.</li>
+  </ul>
+
+  <h2>4. Reaction network</h2>
+  <p>The same pathway as a force-directed network: reactions are squares and metabolites circles. Drag nodes to rearrange them, click them for details, and use <strong>Re-layout</strong> or <strong>Fit</strong> to reset the view.</p>
+
+  <h2>5. Hubs</h2>
+  <p>Ranks metabolites and genes by how close they are to your dysregulated features, across the whole of Human-GEM (compartments merged, cofactors excluded):</p>
+  <div class="card"><p><strong>Score = Σ 1/d</strong> over the dysregulated nodes within the maximum distance (default 4), where one reaction step counts as distance 1.</p>
+  <p>A dysregulated metabolite counts <strong>twice</strong> when the shortest path reaches it through a reaction of a dysregulated gene; for gene hubs, a dysregulated reaction counts twice when it is reached through a dysregulated metabolite.</p>
+  <p class="muted">Example: metabolite A with three dysregulated neighbours at distance 1 scores 3.00; metabolite B with two at distance 1 and one at distance 3 scores 2.33, so A ranks first.</p></div>
+  <p>Click a row to draw that hub and every shortest path to its hits, in rings by distance. <strong>Hits only</strong> keeps the hubs that are themselves dysregulated.</p>
+
+  <h2>6. Tables</h2>
+  <p><strong>Metabolites</strong>, <strong>Reactions</strong> and <strong>Genes / proteins</strong> list the selected pathway or all of metabolism, with cross-references (Human-GEM, BiGG, KEGG, HMDB, ChEBI, UniProt, Ensembl, Entrez). Click a column header to sort; <strong>Hits only</strong> is on by default.</p>
+
+  <h2>7. Share a view</h2>
+  <p>The address bar keeps the selected pathway, tab and settings, e.g. <code>pathway-enrichment.html#pw=Purine&amp;tab=map&amp;sp=1.5&amp;whole=1</code>. Your identifiers are not part of the link. The sun / moon button switches between light and dark mode.</p>
+
+  <h2 id="feature">Feature Enrichment</h2>
+  <p>Starts from a table of LC-MS features (one row per feature: m/z, retention time and, ideally, the intensity in every sample) and opens the results on the same pathway maps.</p>
+
+  <h2>1. Upload and assign columns</h2>
+  <p>Upload a <code>.csv</code>, <code>.tsv</code> or <code>.txt</code> table. Choose the m/z and retention time columns, the ion mode, the sample columns, the fold change and p-value (columns of the table, or computed from two classes of samples) and the columns with metabolite identifiers.</p>
+  <ul>
+    <li><strong>Annotation parameters:</strong> mass error (10 ppm), retention time tolerance (2 s) and correlation threshold (0.75), used to group isotopes, adducts, in-source fragments and neutral adducts.</li>
+    <li><strong>Ranking parameters:</strong> when a feature is dysregulated (p-value or q-value below 0.05, 0.01, 0.001 or 0.0001, and fold change above 1.2 by default) and the correlation needed between the features of a path (0.75, 0.80, 0.85 or 0.90, the default).</li>
+  </ul>
+
+  <h2>2. Review and run</h2>
+  <p>Check the summary and click <strong>Run feature enrichment</strong>. The analysis runs in your browser and the results open when it is done. The last analysis is kept in your browser, so you can open it again later.</p>
+
+  <h2>3. Results</h2>
+  <p>The <strong>Summary</strong> tab shows the parameters, the thresholds, the identifiers found and the m/z matches. Metabolites matched only by m/z have a dashed outline on the maps. Click a metabolite to see its <strong>spectrum</strong>, the <strong>correlation hub</strong> and the <strong>dysregulation hub</strong>.</p>
+
+  <h2>4. Ranking of the candidate features</h2>
+  <div class="card"><p>The features that match a metabolite are ranked by <strong>score = N + best path</strong>.</p>
+  <p><strong>N</strong> is the evidence for the feature itself: 1, plus 0.25 for each isotope, adduct, fragment or cluster peak (0.5 for those that correlate with it, isotopes excepted), doubled if it is dysregulated. It is 0 if the feature is itself a fragment, or an adduct of a more intense feature.</p>
+  <p>The <strong>best path</strong> goes from the metabolite through up to 4 reactions. The best feature of each metabolite on the way that correlates with the ranked one adds its N divided by 2, 3, 4 and 5.</p></div>
+
+  <h2>5. Annotate, review, discard</h2>
+  <ul>
+    <li><strong>Annotate</strong> takes the feature as the identification of that metabolite.</li>
+    <li><strong>Review</strong> only flags it.</li>
+    <li><strong>Discard</strong> removes the feature as a match for that metabolite, and the ranking is computed again without it: the scores of other metabolites can change if their best path used it. Click again to undo.</li>
+  </ul>
+  <p>The <strong>Review</strong> tab lists your marks and downloads them as CSV.</p>
+</section>
+</main>
+
+<footer class="site-footer">
+  <div class="container-custom">
+    <div class="footer-top">
+      <div class="footer-text">
+        <p>Universitat Rovira i Virgili &amp; EURECAT – Technology Centre of Catalonia</p>
+        <p><strong>This research has been funded by the project PID2024-159303OB-I00.</strong></p>
+        <p><em>This website is currently a temporary testing/prototype environment.</em></p>
+      </div>
+    </div>
+    <div class="footer-funding-logos"><a href="https://www.urv.cat/" target="_blank" rel="noopener"><img src="assets/img/urv_logo.png" alt="Universitat Rovira i Virgili"></a><a href="https://www.eurecat.org/" target="_blank" rel="noopener"><img src="assets/img/eurecat_logo.png" alt="EURECAT"></a><a href="https://metsyslab.com/" target="_blank" rel="noopener"><img src="assets/img/metsyslab_logo.png" alt="MetSysLab"></a><a href="https://www.ciencia.gob.es/" target="_blank" rel="noopener"><img src="assets/img/miciu_logo.jpg" alt="MICIU"></a></div>
+    <div class="footer-links"><a href="cookies.html">Cookies Policy</a></div>
+  </div>
+</footer>
+<script src="assets/stats.js"></script>
+
+</body>
+</html>

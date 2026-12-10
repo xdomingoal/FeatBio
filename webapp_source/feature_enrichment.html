@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feature enrichment · FeatBio</title>
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<style>
+@font-face{font-family:'Inter';font-style:normal;font-weight:300 700;font-display:swap;src:url(assets/inter-latin.woff2) format('woff2')}
+:root{--bg:#f7f7f5;--panel:#fff;--ink:#1d1d1f;--muted:#6b6b70;--line:#e2e2df;--accent:#2f5bd3;--hovBg:#dde7ff;--hl:#fff4d6;--ok:#1f8a4c;--warn:#b45309;--err:#c8372d;
+  --r-mz:#2f5bd3;--r-rt:#7c3aed;--r-sample:#0e8a7a;--r-fc:#c2410c;--r-p:#b91c5c;--r-id:#8a5a00}
+@media (prefers-color-scheme: dark){:root:not([data-theme=light]){--bg:#141416;--panel:#1d1d20;--ink:#ececee;--muted:#9a9aa2;--line:#2e2e33;--accent:#7b9cff;--hovBg:#2b3760;--hl:#3a3120;--ok:#4ade80;--warn:#fbbf24;--err:#ff6b5e;
+  --r-mz:#7b9cff;--r-rt:#b794f6;--r-sample:#2dd4bf;--r-fc:#fb923c;--r-p:#f472b6;--r-id:#e0b04a}}
+:root[data-theme=dark]{--bg:#141416;--panel:#1d1d20;--ink:#ececee;--muted:#9a9aa2;--line:#2e2e33;--accent:#7b9cff;--hovBg:#2b3760;--hl:#3a3120;--ok:#4ade80;--warn:#fbbf24;--err:#ff6b5e;
+  --r-mz:#7b9cff;--r-rt:#b794f6;--r-sample:#2dd4bf;--r-fc:#fb923c;--r-p:#f472b6;--r-id:#e0b04a}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font:14px/1.45 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);display:flex;flex-direction:column}
+/* site header and footer: same as the FeatBio pages (always dark) */
+.site-header{display:flex;align-items:center;gap:28px;padding:10px 20px;background:#050505;border-bottom:1px solid #18181b}
+.site-logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.site-logo img{width:24px;height:24px}
+.site-logo span{color:#fff;font-size:16px;font-weight:700;letter-spacing:-.02em}
+.main-nav{display:flex;gap:26px;flex:1;flex-wrap:wrap}
+.main-nav a{color:#a1a1aa;font-size:14px;font-weight:500;text-decoration:none;transition:.2s}
+.main-nav a:hover,.main-nav a.active{color:#fff}
+.site-header .themeBtn{color:#e4e4e7;background:transparent;border-color:#27272a}
+.site-header .themeBtn:hover{background:#18181b}
+.themeBtn{width:36px;height:36px;padding:0;border-radius:50%;display:grid;place-items:center}
+.themeBtn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.site-footer{background:#050505;border-top:1px solid #18181b;padding:8px 20px;display:flex;align-items:center;justify-content:center;gap:28px;flex-wrap:wrap}
+.site-footer p{margin:0;color:#71717a;font-size:11.5px;font-weight:600}
+.footer-funding-logos{display:flex;align-items:center;gap:20px}
+.footer-funding-logos img{height:45px;width:auto;max-width:140px;object-fit:contain;display:block}
+
+button{font:inherit;font-size:13px;padding:6px 13px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover:not(:disabled){background:var(--hovBg)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.primary:hover:not(:disabled){filter:brightness(1.1);background:var(--accent)}
+button:disabled{opacity:.45;cursor:default}
+select,input[type=search]{padding:6px 9px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit;font-size:13px}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em}
+.hint{font-size:12px;color:var(--muted)}
+
+main{flex:1;overflow:auto;padding:22px 20px 30px}
+.shell{max-width:1060px;margin:0 auto}
+.title{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.title h1{font-size:22px;margin:0;letter-spacing:-.02em}
+
+/* stepper */
+.steps{display:flex;gap:0;margin-bottom:16px;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.step{flex:1;display:flex;align-items:center;gap:10px;padding:11px 16px;border:none;border-radius:0;background:none;text-align:left;color:var(--muted);border-right:1px solid var(--line)}
+.step:last-child{border-right:none}
+.step .n{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;border:1.5px solid currentColor;flex:none}
+.step b{display:block;font-size:13px;font-weight:600}
+.step small{display:block;font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:240px}
+.step.on{color:var(--ink);background:var(--hl)}
+.step.on .n{background:var(--accent);border-color:var(--accent);color:#fff}
+.step.done{color:var(--ink)}
+.step.done .n{background:var(--ok);border-color:var(--ok);color:#fff}
+.step:disabled{opacity:1;cursor:default}
+.step:not(:disabled):hover{background:var(--hovBg)}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin-bottom:14px}
+.card h2{font-size:15px;margin:0 0 4px}
+.card > .hint{margin-bottom:12px}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:4px}
+.pbar{height:12px;border-radius:7px;background:var(--bg);border:1px solid var(--line);overflow:hidden;margin:16px 0 8px}
+.pbar div{height:100%;width:0;background:var(--accent);transition:width .25s}
+.stages{list-style:none;padding:0;margin:12px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px 14px;font-size:12.5px;color:var(--muted)}
+.stages li::before{content:"○ ";}
+.stages li.on{color:var(--ink);font-weight:600}.stages li.on::before{content:"◔ ";color:var(--accent)}
+.stages li.done{color:var(--ok)}.stages li.done::before{content:"✓ ";}
+a.btnlink{padding:6px 12px;border-radius:6px;background:var(--accent);color:#fff;text-decoration:none;font-size:13px}
+
+/* upload */
+.drop{border:2px dashed var(--line);border-radius:10px;padding:38px 20px;text-align:center;cursor:pointer;transition:.15s;background:var(--bg)}
+.drop:hover,.drop.over{border-color:var(--accent);background:var(--hovBg)}
+.drop svg{width:38px;height:38px;stroke:var(--muted);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.drop b{display:block;font-size:15px;margin:8px 0 4px}
+.fileInfo{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-top:14px;padding:10px 14px;border:1px solid var(--line);border-radius:8px}
+.fileInfo .name{font-weight:600}
+.kv{font-size:12.5px;color:var(--muted)}.kv b{color:var(--ink);font-variant-numeric:tabular-nums}
+.msg{margin-top:10px;font-size:12.5px;padding:8px 12px;border-radius:6px;border:1px solid}
+.msg.err{color:var(--err);border-color:var(--err)}
+.msg.warn{color:var(--warn);border-color:var(--warn)}
+.msg.ok{color:var(--ok);border-color:var(--ok)}
+.preview{margin-top:12px;overflow:auto;max-height:300px;border:1px solid var(--line);border-radius:8px}
+.preview table{border-collapse:collapse;font-size:12px;white-space:nowrap}
+.preview th,.preview td{padding:4px 10px;border-bottom:1px solid var(--line);text-align:left;max-width:220px;overflow:hidden;text-overflow:ellipsis}
+.preview th{position:sticky;top:0;background:var(--panel);font-weight:600;z-index:1}
+.preview td.num{text-align:right;font-variant-numeric:tabular-nums}
+.preview th .tag{display:block;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+
+/* column roles */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field label.lbl{display:flex;align-items:center;gap:7px;font-weight:600;font-size:13px;margin-bottom:5px}
+.field select{width:100%}
+.field .hint{margin-top:4px;min-height:17px}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.mode{display:flex;gap:10px;margin:4px 0 14px}
+.mode label{flex:1;display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border:1.5px solid var(--line);border-radius:8px;cursor:pointer}
+.mode label.on{border-color:var(--accent);background:var(--hovBg)}
+.mode input{margin-top:3px}
+.mode b{display:block;font-size:13.5px}
+.mode span{font-size:12px;color:var(--muted)}
+.picker{border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.pickBar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px;border-bottom:1px solid var(--line);background:var(--bg)}
+.pickBar input[type=search]{flex:1;min-width:160px}
+.pickBar .cnt{font-size:12px;color:var(--muted);margin-left:auto;white-space:nowrap}
+.pickBar button{padding:4px 10px;font-size:12px}
+.pickList{max-height:260px;overflow:auto}
+.pickRow{display:flex;gap:9px;align-items:center;padding:5px 10px;font-size:12.5px;cursor:pointer;border-bottom:1px solid var(--line)}
+.pickRow:last-child{border-bottom:none}
+.pickRow:hover{background:var(--hovBg)}
+.pickRow.sel{background:var(--hl)}
+.pickRow.used{opacity:.5;cursor:default}
+.pickRow .cn{font-weight:550;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 1 auto;min-width:0}
+.pickRow .ex{color:var(--muted);font-family:ui-monospace,Menlo,monospace;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:60px;text-align:right}
+.ty{font-size:10px;font-weight:700;padding:0 6px;border-radius:9px;border:1px solid var(--line);color:var(--muted);flex:none}
+.pickEmpty{padding:14px;text-align:center;color:var(--muted);font-size:12.5px}
+.sub{margin-top:16px}
+.sub h3{font-size:13px;margin:0 0 3px;display:flex;align-items:center;gap:7px}
+.sub > .hint{margin-bottom:8px}
+.checks{list-style:none;margin:0;padding:0;font-size:13px}
+.checks li{display:flex;gap:8px;align-items:baseline;padding:3px 0}
+.checks .i{flex:none;font-weight:700;width:14px;text-align:center}
+.checks .info .i{color:var(--accent)}
+.checks .ok .i{color:var(--ok)}.checks .warn .i{color:var(--warn)}.checks .err .i{color:var(--err)}
+
+.opt{font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);border:1px solid var(--line);border-radius:9px;padding:1px 7px;vertical-align:2px}
+.clsTools{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.clsRow{display:flex;gap:10px;align-items:center;padding:4px 10px;border-bottom:1px solid var(--line);font-size:12.5px}
+.clsRow:last-child{border-bottom:none}
+.clsRow .cn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.clsRow input{width:140px;padding:3px 7px;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--ink);font:inherit;font-size:12.5px}
+.clsRow.none .cn{color:var(--muted)}
+.pill b{font-variant-numeric:tabular-nums}
+.pill.a{border-color:var(--up,#c8372d);}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media (max-width:760px){.grid3{grid-template-columns:1fr}}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg label{display:flex;align-items:center;gap:6px;padding:6px 14px;font-size:13px;cursor:pointer;border-right:1px solid var(--line)}
+.seg label:last-child{border-right:none}
+.seg label.on{background:var(--hovBg);color:var(--accent);font-weight:600}
+.seg input{margin:0}
+/* review */
+.sumGrid{display:grid;grid-template-columns:170px 1fr;gap:6px 14px;font-size:13px}
+.sumGrid dt{color:var(--muted)}
+.sumGrid dd{margin:0}
+.pills{display:flex;flex-wrap:wrap;gap:4px}
+.pill{font-size:11.5px;padding:1px 8px;border-radius:9px;border:1px solid var(--line);background:var(--bg)}
+.kpis{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.kpi{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 12px}
+.kpi b{display:block;font-size:18px;font-variant-numeric:tabular-nums}
+.kpi span{font-size:11px;color:var(--muted)}
+@media (max-width:760px){.grid2{grid-template-columns:1fr}.steps{flex-direction:column}.step{border-right:none;border-bottom:1px solid var(--line)}.mode{flex-direction:column}}
+</style>
+</head>
+<body>
+<header class="site-header">
+  <a href="index.html" class="site-logo"><img src="assets/logo.svg" alt=""><span>FeatBio</span></a>
+  <nav class="main-nav"><a href="index.html">Home</a><a href="pathway-enrichment.html">Pathway enrichment</a><a href="feature-enrichment.html" class="active" aria-current="page">Feature Enrichment</a><a href="tutorial.html">Tutorial</a><a href="about.html">About</a></nav>
+  <button id="theme" class="themeBtn" aria-label="Switch light / dark mode"></button>
+</header>
+
+<main>
+<div class="shell">
+  <div class="title"><h1>Feature enrichment</h1><span class="hint">Untargeted LC-MS features (m/z, retention time) with sample intensities or precomputed statistics</span></div>
+
+  <div class="steps" id="steps">
+    <button class="step" data-s="0"><span class="n">1</span><span><b>Upload input file</b><small id="s0sub">CSV, TSV or TXT feature table</small></span></button>
+    <button class="step" data-s="1"><span class="n">2</span><span><b>Assign columns</b><small id="s1sub">m/z, RT and data columns</small></span></button>
+    <button class="step" data-s="2"><span class="n">3</span><span><b>Review</b><small id="s2sub">Check the input before the analysis</small></span></button>
+    <button class="step" data-s="3"><span class="n">4</span><span><b>Analysis</b><small id="s3sub">Annotation, statistics, pathways</small></span></button>
+  </div>
+
+  <!-- STEP 1: upload -->
+  <section class="pane" data-p="0">
+    <div class="card">
+      <h2>Upload your feature table</h2>
+      <div class="hint">One row per feature and one header row with the column names. Comma, tab and semicolon separators are detected automatically. The file is read in your browser and is never uploaded to a server.</div>
+      <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose a file">
+        <svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg>
+        <b>Drop a file here or click to browse</b>
+        <span class="hint">.csv · .tsv · .txt</span>
+      </div>
+      <input type="file" id="fileIn" accept=".csv,.tsv,.txt,.tab,text/csv,text/plain,text/tab-separated-values" hidden>
+      <div id="fileOut"></div>
+    </div>
+    <div class="nav"><span></span><button class="primary" id="next0" disabled>Next: assign columns →</button></div>
+  </section>
+
+  <!-- STEP 2: columns -->
+  <section class="pane" data-p="1" hidden>
+    <div class="card">
+      <h2>Feature coordinates and acquisition</h2>
+      <div class="hint">Pick one column for each, and how the data were acquired.</div>
+      <div class="grid2">
+        <div class="field"><label class="lbl" for="selMz"><span class="dot" style="background:var(--r-mz)"></span>m/z column</label><select id="selMz"></select><div class="hint" id="hMz"></div></div>
+        <div class="field"><label class="lbl" for="selRt"><span class="dot" style="background:var(--r-rt)"></span>Retention time column</label><select id="selRt"></select><div class="hint" id="hRt"></div></div>
+        <div class="field"><label class="lbl">Ion mode</label>
+          <div class="seg" id="ionSeg" role="radiogroup" aria-label="Ion mode"><label><input type="radio" name="ion" value="positive"> Positive</label><label><input type="radio" name="ion" value="negative"> Negative</label></div>
+          <div class="hint" id="hIon"></div></div>
+        <div class="field"><label class="lbl">Retention time unit</label>
+          <div class="seg" id="rtSeg" role="radiogroup" aria-label="Retention time unit"><label><input type="radio" name="rtu" value="min"> Minutes</label><label><input type="radio" name="rtu" value="s"> Seconds</label></div>
+          <div class="hint" id="hRtu"></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Annotation parameters</h2>
+      <div class="hint">Tolerances used to group features into isotopes, adducts, in-source fragments and neutral adducts, and the threshold for the feature–feature correlations.</div>
+      <div class="grid3">
+        <div class="field"><label class="lbl" for="ppm">Mass error (ppm)</label>
+          <input type="number" id="ppm" min="1" step="any" value="10" style="width:120px;padding:6px 9px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit;font-size:13px">
+          <div class="hint" id="hPpm">Minimum 1 ppm, default 10 ppm.</div></div>
+        <div class="field"><label class="lbl" for="rtTol">RT tolerance (seconds)</label>
+          <input type="number" id="rtTol" min="0" step="any" value="2" style="width:120px;padding:6px 9px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit;font-size:13px">
+          <div class="hint" id="hRtTol">Features of the same molecule must elute within this window. Default 2 s.</div></div>
+        <div class="field"><label class="lbl" for="corThr">Correlation threshold</label>
+          <input type="number" id="corThr" min="0" max="1" step="0.05" value="0.75" style="width:120px;padding:6px 9px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit;font-size:13px">
+          <div class="hint" id="hCor">Feature pairs correlated at or above this value across samples are kept. Default 0.75.</div></div>
+      </div>
+      <label style="display:flex;gap:8px;align-items:flex-start;margin-top:12px;font-size:13px;cursor:pointer">
+        <input type="checkbox" id="corFilter" checked style="margin-top:2px">
+        <span><b>Use correlation to confirm annotations</b><br><span class="hint" id="hCorFilter">Two features are linked as isotopes, adducts, in-source fragments or neutral adducts only if they correlate at or above the threshold across samples. Recommended when sample columns are selected.</span></span>
+      </label>
+    </div>
+
+    <div class="card">
+      <h2><span class="dot" style="background:var(--r-sample);display:inline-block;margin-right:7px"></span>Sample columns <span class="opt">optional</span> <span class="hint" id="cntSamples"></span></h2>
+      <div class="hint">One column per sample with its intensities (peak areas, heights…). They are used to <b>compute correlations among features</b>, and they are required to compute the fold change and p-value from sample classes. Type in the filter (e.g. <code>Peak area</code> or <code>.mzML</code>) and use “Select shown” to pick them all at once.</div>
+      <div class="picker" id="pickSamples"></div>
+    </div>
+
+    <div class="card">
+      <h2>Fold change and p-value</h2>
+      <div class="hint">Use the values already in your table, or compute them by comparing two classes of samples.</div>
+      <div class="mode" id="mode">
+        <label data-m="columns"><input type="radio" name="mode" value="columns"><div><b>Columns in the table</b><span>Pick one fold-change column and one p-value column, computed beforehand.</span></div></label>
+        <label data-m="classes"><input type="radio" name="mode" value="classes"><div><b>Compute from sample classes</b><span>Give each sample a class (phenotype or group) and choose the two classes to compare.</span></div></label>
+      </div>
+
+      <div id="modeColumns">
+        <div class="grid2">
+          <div class="field"><label class="lbl" for="selFc"><span class="dot" style="background:var(--r-fc)"></span>Fold-change column</label><select id="selFc"></select><div class="hint" id="hFc"></div></div>
+          <div class="field"><label class="lbl" for="selP"><span class="dot" style="background:var(--r-p)"></span>p-value column</label><select id="selP"></select><div class="hint" id="hP"></div></div>
+        </div>
+      </div>
+
+      <div id="modeClasses" hidden>
+        <div id="clsStatus"></div>
+        <div class="clsTools">
+          <button class="primary" id="metaBtn" title="Tab-separated file with two columns: sample name and class">Upload metadata file (sample, class)…</button>
+          <button id="suggestBtn" title="Find the part of the sample names that differs between groups, e.g. JB / JD / JK">Suggest classes from sample names</button>
+          <button id="clearCls">Clear classes</button>
+          <input type="file" id="metaIn" accept=".tsv,.txt,.tab,.csv,text/plain,text/tab-separated-values" hidden>
+        </div>
+        <div class="hint" style="margin:6px 0 10px">Metadata file: tab-separated, one sample per line: <code>sample⇥class</code> (a header line is optional). Sample names are matched to the sample column names.</div>
+        <div class="picker">
+          <div class="pickBar"><input type="search" id="clsQ" placeholder="Filter samples…"><input type="text" id="clsSet" placeholder="Class" list="clsList" style="width:130px;padding:6px 9px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit;font-size:13px"><button id="clsApply">Set class for shown</button><span class="cnt" id="clsCnt"></span></div>
+          <div class="pickList" id="clsTable"></div>
+        </div>
+        <datalist id="clsList"></datalist>
+        <div class="sub">
+          <h3>Classes to compare</h3>
+          <div class="hint" id="clsHint"></div>
+          <div class="pills" id="clsPills" style="margin-bottom:10px"></div>
+          <div class="grid2">
+            <div class="field"><label class="lbl" for="selA">Class A <span class="hint">(numerator)</span></label><select id="selA"></select></div>
+            <div class="field"><label class="lbl" for="selB">Class B <span class="hint">(reference)</span></label><select id="selB"></select></div>
+          </div>
+          <div class="hint">Fold change = A / B (reported as log2). Samples of other classes, or without a class, are only used for the correlations.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="dot" style="background:var(--r-id);display:inline-block;margin-right:7px"></span>Metabolite identifier columns <span class="hint" id="cntIds"></span></h2>
+      <div class="hint">Select one or more columns with metabolite identifiers (KEGG, HMDB, ChEBI, names…). Rows without an identifier are kept as unannotated features.</div>
+      <div class="picker" id="pickIds"></div>
+    </div>
+
+    <div class="card">
+      <h2>Ranking parameters</h2>
+      <div class="hint">When several features match a metabolite, they are ranked by a score: the evidence for the feature itself plus the best path through the reaction network, made of features that correlate with it. Dysregulated features count twice.</div>
+      <div class="grid3">
+        <div class="field"><label class="lbl" for="rkP">Dysregulated if</label>
+          <span style="display:flex;gap:6px;align-items:center"><select id="rkStat" aria-label="Statistic" style="width:auto"><option value="p">p-value</option><option value="q">q-value (BH)</option></select><span>below</span><select id="rkP" style="width:auto"><option>0.05</option><option>0.01</option><option>0.001</option><option>0.0001</option></select></span>
+          <div class="hint" id="hRkP"></div></div>
+        <div class="field"><label class="lbl" for="rkFc">and fold change above</label>
+          <input type="number" id="rkFc" min="1" step="0.1" value="1.2" style="width:120px;padding:6px 9px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit;font-size:13px">
+          <div class="hint" id="hRkFc"></div></div>
+        <div class="field"><label class="lbl" for="rkCor">Correlation</label>
+          <select id="rkCor" style="width:120px"><option value="0.75">r ≥ 0.75</option><option value="0.8">r ≥ 0.80</option><option value="0.85">r ≥ 0.85</option><option value="0.9">r ≥ 0.90</option></select>
+          <div class="hint" id="hRkCor"></div></div>
+      </div>
+      <div class="hint" style="margin-top:10px">Path length: 4 reaction steps (fixed).</div>
+    </div>
+
+    <div class="card">
+      <h2>Checks</h2>
+      <ul class="checks" id="checks"></ul>
+    </div>
+    <div class="nav"><button id="back1">← Back</button><button class="primary" id="next1" disabled>Next: review →</button></div>
+  </section>
+
+  <!-- STEP 3: review -->
+  <section class="pane" data-p="2" hidden>
+    <div class="card">
+      <h2>Input summary</h2>
+      <div class="hint">This is what the enrichment analysis will use.</div>
+      <div class="kpis" id="kpis"></div>
+      <dl class="sumGrid" id="summary"></dl>
+      <div class="msg ok" id="procInfo" style="margin-top:14px"></div>
+    </div>
+    <div class="card">
+      <h2>Preview of the assigned columns</h2>
+      <div class="hint">First 20 rows. Only the assigned columns are shown.</div>
+      <div class="preview" id="rPreview"></div>
+    </div>
+    <div class="nav"><button id="back2">← Back</button><span class="row"><button id="dlCfg">Download processing file (JSON)</button> <button class="primary" id="run">Run feature enrichment →</button></span></div>
+  </section>
+
+  <!-- STEP 4: analysis (annotation, statistics, correlations) then the results page -->
+  <section class="pane" data-p="3" hidden>
+    <div class="card">
+      <h2 id="runTitle">Running the feature enrichment</h2>
+      <div class="hint">Isotopes, adducts and neutral masses, in-source fragments, neutral adducts, feature–feature correlations and statistics, computed in your browser (nothing is uploaded). The pathway maps open when it is done.</div>
+      <div class="pbar"><div id="pFill"></div></div>
+      <div class="row" style="justify-content:space-between"><span id="pMsg" style="font-size:13px">Starting…</span><span class="hint" id="pTime"></span></div>
+      <ol class="stages" id="pStages"></ol>
+      <div id="runOut"></div>
+    </div>
+    <div class="nav"><button id="back3">← Back to the review</button><span class="row"><button id="cancelRun">Cancel</button><a class="primary btnlink" id="openRes" href="feature-enrichment-results.html#run=latest" hidden>Open the results →</a></span></div>
+  </section>
+</div>
+</main>
+
+<footer class="site-footer">
+  <p>This research has been funded by the project PID2024-159303OB-I00.</p>
+  <div class="footer-funding-logos"><a href="https://www.urv.cat/" target="_blank" rel="noopener"><img src="assets/img/urv_logo.png" alt="Universitat Rovira i Virgili"></a><a href="https://www.eurecat.org/" target="_blank" rel="noopener"><img src="assets/img/eurecat_logo.png" alt="EURECAT"></a><a href="https://metsyslab.com/" target="_blank" rel="noopener"><img src="assets/img/metsyslab_logo.png" alt="MetSysLab"></a><a href="https://www.ciencia.gob.es/" target="_blank" rel="noopener"><img src="assets/img/miciu_logo.jpg" alt="MICIU"></a></div>
+</footer>
+
+<script id="feWorker" type="text/plain">/*WORKER*/</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmtN=n=>n.toLocaleString("en-US");
+
+/* ---------- state ---------- */
+// D: parsed file {name,size,delim,header[],rows[][],colInfo[]}
+// R: column roles (indices into header); R.samples/R.ids are Sets
+//    R.mode: "columns" (fold change + p-value columns) or "classes" (computed from sample classes)
+//    R.cls: Map column index -> class; R.gA / R.gB: the two classes compared (A / B)
+const S={step:0,maxStep:0};
+let D=null;
+// R.ion: "positive" | "negative"; R.ppm: m/z tolerance (>= 1); R.rtUnit: "min" | "s" (auto: max RT > 90 -> seconds)
+// R.rtTol: RT tolerance in seconds; R.corThr: correlation threshold
+const R={mz:-1,rt:-1,ion:"positive",ionAuto:"",ppm:10,rtTol:2,corThr:0.75,corFilter:true,rtUnit:"min",rtAuto:"",mode:"columns",samples:new Set(),fc:-1,p:-1,ids:new Set(),cls:new Map(),clsSrc:"",gA:"",gB:"",rank:null};
+// R.rank: ranking parameters used by the results page. stat: "p" | "q" (BH), p: threshold, fc: ratio (>= 1), cor: correlation. Path length is fixed.
+const RANK0={stat:"p",p:0.05,fc:1.2,cor:0.9}, RANK_PATH=4;
+R.rank={...RANK0};
+const CLASS_LABEL=/^(class|classes|group|groups|phenotype|phenotypes)$/i;
+
+/* ---------- parsing ---------- */
+function detectDelim(text){
+  const line=text.slice(0,text.search(/\r?\n|$/)||undefined);
+  let best=",",bestN=0;
+  for(const d of [",","\t",";"]){ let n=0,q=false; for(const ch of line){ if(ch==='"') q=!q; else if(!q&&ch===d) n++; } if(n>bestN){ best=d; bestN=n; } }
+  return best;
+}
+function parseDelimited(text,d){
+  const rows=[]; let row=[],f="",q=false,i=0; const n=text.length;
+  while(i<n){
+    const c=text[i];
+    if(q){ if(c==='"'){ if(text[i+1]==='"'){ f+='"'; i+=2; continue; } q=false; i++; continue; } f+=c; i++; continue; }
+    if(c==='"'&&f===""){ q=true; i++; continue; }
+    if(c===d){ row.push(f); f=""; i++; continue; }
+    if(c==="\r"||c==="\n"){ row.push(f); f=""; rows.push(row); row=[]; if(c==="\r"&&text[i+1]==="\n") i++; i++; continue; }
+    f+=c; i++;
+  }
+  if(f!==""||row.length){ row.push(f); rows.push(row); }
+  while(rows.length&&rows[rows.length-1].every(v=>v.trim()==="")) rows.pop();
+  return rows;
+}
+const isNum=v=>{ v=v.trim(); return v!==""&&isFinite(+v); };
+function profileColumns(header,rows){
+  const sample=rows.length>500?rows.filter((_,i)=>i%Math.ceil(rows.length/500)===0):rows;
+  return header.map((h,j)=>{
+    let nonEmpty=0,num=0; const ex=[];
+    for(const r of sample){ const v=(r[j]??"").trim(); if(v===""||/^(na|nan|null|none|-)$/i.test(v)) continue; nonEmpty++; if(isFinite(+v)) num++; }
+    // examples and emptiness from all rows, so sparse columns (e.g. a few annotated features) are not missed
+    for(const r of rows){ const v=(r[j]??"").trim(); if(v===""||/^(na|nan|null|none|-)$/i.test(v)) continue; if(!ex.includes(v)) ex.push(v); if(ex.length>=3) break; }
+    if(!nonEmpty&&ex.length){ nonEmpty=1; num=ex.every(v=>isFinite(+v))?1:0; }
+    return {name:h,numeric:nonEmpty>0&&num/nonEmpty>=0.9,empty:ex.length===0,ex};
+  });
+}
+
+function loadFile(file){
+  if(!file) return;
+  $("fileOut").innerHTML=`<div class="msg ok">Reading ${esc(file.name)}…</div>`;
+  file.text().then(text=>{
+    text=text.replace(/^﻿/,"");
+    const delim=detectDelim(text), all=parseDelimited(text,delim);
+    if(all.length<2) throw new Error("The file needs a header row and at least one data row.");
+    const header=all[0].map((h,j)=>h.trim()||`Column ${j+1}`);
+    if(header.length<3) throw new Error(`Only ${header.length} column(s) found. A feature table needs at least m/z, retention time and one data column.`);
+    let rows=all.slice(1), classRow=null, ragged=0;
+    // a row labelled class / group / phenotype holds the class of each sample: keep it apart from the features
+    const ci=rows.findIndex(r=>r.some(v=>CLASS_LABEL.test(v.trim())));
+    if(ci>=0){ const r=rows[ci]; const lj=r.findIndex(v=>CLASS_LABEL.test(v.trim())); classRow={line:ci+2,label:r[lj].trim(),labelCol:lj,values:r}; rows=rows.slice(0,ci).concat(rows.slice(ci+1)); }
+    if(!rows.length) throw new Error("The file has no feature rows.");
+    for(const r of rows){ if(r.length!==header.length) ragged++; }
+    D={name:file.name,size:file.size,delim,header,rows,ragged,classRow,colInfo:profileColumns(header,rows)};
+    resetRoles(); guessRoles();
+    S.maxStep=1; renderUpload(); renderSteps();
+  }).catch(e=>{ D=null; S.maxStep=0; $("fileOut").innerHTML=`<div class="msg err">${esc(e.message||e)}</div>`; $("next0").disabled=true; renderSteps(); });
+}
+
+/* ---------- role guessing ---------- */
+function resetRoles(){ R.mz=R.rt=R.fc=R.p=-1; R.ppm=10; R.rtTol=2; R.corThr=0.75; R.corFilter=true; R.ion="positive"; R.ionAuto=""; R.rtUnit="min"; R.rtAuto=""; R.samples=new Set(); R.ids=new Set(); R.mode="columns"; R.cls=new Map(); R.clsSrc=""; R.gA=R.gB=""; R.rank={...RANK0}; }
+function classesFromRow(){
+  const cr=D.classRow; if(!cr) return 0; let n=0;
+  cr.values.forEach((v,j)=>{ v=v.trim(); if(j!==cr.labelCol&&v&&j!==R.mz&&j!==R.rt){ R.cls.set(j,v); n++; } });
+  R.clsSrc=`from row ${cr.line} (“${cr.label}”) of the table`; return n;
+}
+function firstMatch(re,{numeric=null,exclude=new Set()}={}){
+  return D.colInfo.findIndex((c,j)=>!exclude.has(j)&&re.test(c.name)&&(numeric===null||c.numeric===numeric));
+}
+function guessRoles(){
+  const used=new Set();
+  R.mz=firstMatch(/(^|[^a-z])m\/?z([^a-z]|$)|mass.?to.?charge|^mz$|precursor.?m/i,{numeric:true}); if(R.mz>=0) used.add(R.mz);
+  R.rt=firstMatch(/retention|(^|[^a-z])rt([^a-z]|$)|rt.?\(?min|^time$/i,{numeric:true,exclude:used}); if(R.rt>=0) used.add(R.rt);
+  R.fc=firstMatch(/fold|log2?.?fc|(^|[^a-z])fc([^a-z]|$)|ratio/i,{numeric:true,exclude:used}); if(R.fc>=0) used.add(R.fc);
+  R.p=firstMatch(/^p$|p.?val|pvalue|(^|[^a-z])p([^a-z]|$)/i,{numeric:true,exclude:used});
+  if(R.p<0) R.p=firstMatch(/q.?val|fdr|adj/i,{numeric:true,exclude:used});
+  if(R.p>=0) used.add(R.p);
+  D.colInfo.forEach((c,j)=>{ if(!used.has(j)&&!c.numeric&&!c.empty&&/kegg|hmdb|chebi|pubchem|inchi|lipid.?maps|identifier|^id$|compound|metabolite|annotation|name/i.test(c.name)&&!/row id|feature.?id|source|file|scan|unit|adduct/i.test(c.name)) R.ids.add(j); });
+  D.colInfo.forEach((c,j)=>{ if(!used.has(j)&&c.numeric&&/area|height|intensit|abundance|\.mzx?ml|\.raw|\.d\b|sample|^qc|blank/i.test(c.name)&&!/fold|p.?val|mean|median|stdev|std|cv|ratio|rate|count|score/i.test(c.name)) R.samples.add(j); });
+  R.mode=(R.fc>=0&&R.p>=0)?"columns":"classes";
+  guessRtUnit(); guessIon();
+  classesFromRow();
+}
+
+// RT unit: a maximum above 90 means seconds (an LC run is rarely longer than 90 min)
+function guessRtUnit(){
+  R.rtAuto="";
+  if(R.rt<0||!D.colInfo[R.rt].numeric) return;
+  const v=numCol(R.rt).filter(x=>isFinite(x)); if(!v.length) return;
+  const mx=v.reduce((a,b)=>a>b?a:b,-Infinity);
+  R.rtUnit=mx>90?"s":"min"; R.rtAuto=`Detected: maximum retention time is ${+mx.toFixed(2)}, so ${mx>90?"seconds (above 90)":"minutes (90 or below)"}.`;
+}
+// ion mode: from adduct annotations ([M+H]+ vs [M-H]-), then from the file and column names
+function guessIon(){
+  R.ionAuto="";
+  let pos=0,neg=0;
+  D.colInfo.forEach((c,j)=>{ if(!/adduct|ion/i.test(c.name)||c.numeric) return;
+    for(const r of D.rows){ const v=(r[j]??"").trim(); if(/\]\d*\+$/.test(v)) pos++; else if(/\]\d*-$/.test(v)) neg++; } });
+  if(pos||neg){ R.ion=pos>=neg?"positive":"negative"; R.ionAuto=`Detected from the adduct annotations (${fmtN(pos)} positive, ${fmtN(neg)} negative).`; return; }
+  const txt=(D.name+" "+D.header.join(" ")).toLowerCase();
+  const p=/(^|[^a-z])(pos|positive|esi\+)([^a-z]|$)/.test(txt), n=/(^|[^a-z])(neg|negative|esi-)([^a-z]|$)/.test(txt);
+  if(p!==n){ R.ion=p?"positive":"negative"; R.ionAuto=`Detected from the file or column names (“${p?"pos":"neg"}”).`; }
+}
+
+/* ---------- step 1 ---------- */
+function renderUpload(){
+  if(!D){ $("fileOut").innerHTML=""; $("next0").disabled=true; return; }
+  const numCols=D.colInfo.filter(c=>c.numeric).length;
+  const dn={",":"comma","\t":"tab",";":"semicolon"}[D.delim];
+  const kb=D.size>1048576?(D.size/1048576).toFixed(1)+" MB":Math.max(1,Math.round(D.size/1024))+" KB";
+  let h=`<div class="fileInfo"><span class="name">${esc(D.name)}</span>
+    <span class="kv"><b>${fmtN(D.rows.length)}</b> rows</span><span class="kv"><b>${fmtN(D.header.length)}</b> columns (<b>${fmtN(numCols)}</b> numeric)</span>
+    <span class="kv">${dn}-separated · ${kb}</span><button id="change" style="margin-left:auto">Choose another file</button></div>`;
+  if(D.classRow) h+=`<div class="msg ok">Row ${D.classRow.line} is labelled “${esc(D.classRow.label)}”: it is read as the class of each sample and is not counted as a feature.</div>`;
+  if(D.ragged) h+=`<div class="msg warn">${fmtN(D.ragged)} row(s) have a different number of fields than the header. Missing fields are treated as empty.</div>`;
+  h+=`<div class="preview">${tableHTML(D.header.map((_,j)=>j),8,false)}</div>`;
+  $("fileOut").innerHTML=h;
+  $("change").onclick=e=>{ e.stopPropagation(); $("fileIn").click(); };
+  $("next0").disabled=false;
+}
+function roleOf(j){
+  if(j===R.mz) return ["m/z","--r-mz"]; if(j===R.rt) return ["RT","--r-rt"];
+  if(R.ids.has(j)) return ["identifier","--r-id"];
+  if(R.samples.has(j)){ const c=R.mode==="classes"&&R.cls.get(j); return [c?`sample · ${c}`:"sample","--r-sample"]; }
+  if(R.mode==="columns"){ if(j===R.fc) return ["fold change","--r-fc"]; if(j===R.p) return ["p-value","--r-p"]; }
+  return null;
+}
+function tableHTML(cols,nRows,tags){
+  const head=cols.map(j=>{ const r=tags&&roleOf(j); return `<th title="${esc(D.header[j])}">${r?`<span class="tag" style="color:var(${r[1]})">${r[0]}</span>`:""}${esc(D.header[j])}</th>`; }).join("");
+  const body=D.rows.slice(0,nRows).map(r=>"<tr>"+cols.map(j=>{ const v=r[j]??""; return `<td class="${D.colInfo[j].numeric?"num":""}" title="${esc(v)}">${esc(v)}</td>`; }).join("")+"</tr>").join("");
+  return `<table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+}
+
+/* ---------- step 2 ---------- */
+function singleUsedBy(j,except){
+  const m={mz:"m/z",rt:"retention time",fc:"fold change",p:"p-value"};
+  for(const k of ["mz","rt"].concat(R.mode==="columns"?["fc","p"]:[])) if(k!==except&&R[k]===j) return m[k];
+  return null;
+}
+function fillSelect(sel,key){
+  const opts=[`<option value="-1">— select a column —</option>`];
+  D.colInfo.forEach((c,j)=>{ const u=singleUsedBy(j,key); opts.push(`<option value="${j}"${u?" disabled":""}>${esc(c.name)}${c.numeric?"":" (text)"}${u?` · used as ${u}`:""}</option>`); });
+  sel.innerHTML=opts.join(""); sel.value=String(R[key]);
+}
+function colHint(j){
+  if(j<0) return "";
+  const c=D.colInfo[j]; const ex=c.ex.length?`e.g. ${c.ex.map(esc).join(", ")}`:"empty";
+  return c.numeric?ex:`<span style="color:var(--err)">Not numeric</span> · ${ex}`;
+}
+const singles=[["selMz","mz","hMz"],["selRt","rt","hRt"],["selFc","fc","hFc"],["selP","p","hP"]];
+function renderColumns(){
+  for(const [s,k,h] of singles){ fillSelect($(s),k); $(h).innerHTML=colHint(R[k]); }
+  renderAcq();
+  document.querySelectorAll("#mode label").forEach(l=>{ const on=l.dataset.m===R.mode; l.classList.toggle("on",on); l.querySelector("input").checked=on; });
+  $("modeColumns").hidden=R.mode!=="columns"; $("modeClasses").hidden=R.mode!=="classes";
+  renderPickers(); renderClasses();
+  renderChecks();
+}
+
+// multi-column picker with filter, select shown / clear
+function makePicker(el,key,opts){
+  const st={q:""};
+  el.innerHTML=`<div class="pickBar"><input type="search" placeholder="Filter columns…"><button data-a="all">Select shown</button><button data-a="none">Clear shown</button><span class="cnt"></span></div><div class="pickList"></div>`;
+  const q=el.querySelector("input"), list=el.querySelector(".pickList"), cnt=el.querySelector(".cnt");
+  const usedBy=j=>{ const u=singleUsedBy(j,null); if(u) return u;
+    if(key==="ids"&&R.samples.has(j)) return "sample";
+    if(key==="samples"&&R.ids.has(j)) return "identifier";
+    return null; };
+  const shown=()=>{ const t=st.q.toLowerCase(); return D.colInfo.map((c,j)=>j).filter(j=>!t||D.colInfo[j].name.toLowerCase().includes(t)); };
+  q.oninput=()=>{ st.q=q.value; render(); };
+  el.querySelector(".pickBar").onclick=e=>{ const a=e.target.dataset&&e.target.dataset.a; if(!a) return;
+    for(const j of shown()){ if(usedBy(j)) continue; if(a==="all"){ if(!opts.allow||opts.allow(j)) R[key].add(j); } else R[key].delete(j); }
+    refresh(); };
+  list.onclick=e=>{ const row=e.target.closest(".pickRow"); if(!row||row.classList.contains("used")) return;
+    const j=+row.dataset.j; if(e.target.tagName!=="INPUT"){ R[key].has(j)?R[key].delete(j):R[key].add(j); } else { e.target.checked?R[key].add(j):R[key].delete(j); }
+    refresh(); };
+  function render(){
+    if(!D) return;
+    const js=shown(); let sel=0;
+    list.innerHTML=js.length?js.map(j=>{ const c=D.colInfo[j], u=usedBy(j), on=R[key].has(j)&&!u; if(on) sel++;
+      return `<div class="pickRow${on?" sel":""}${u?" used":""}" data-j="${j}"><input type="checkbox"${on?" checked":""}${u?" disabled":""}><span class="cn" title="${esc(c.name)}">${esc(c.name)}</span><span class="ex">${u?`used as ${u}`:esc(c.ex.join(", "))}</span><span class="ty">${c.empty?"empty":c.numeric?"num":"text"}</span></div>`; }).join("")
+      :`<div class="pickEmpty">No column matches “${esc(st.q)}”.</div>`;
+    for(const j of [...R[key]]) if(singleUsedBy(j,null)) R[key].delete(j);
+    cnt.textContent=`${R[key].size} selected${st.q?` · ${sel} of ${js.length} shown`:""}`;
+    $(opts.count).textContent=R[key].size?`· ${R[key].size} selected`:"";
+  }
+  return {render,reset(){ st.q=""; q.value=""; }};
+}
+function renderPickers(){ pickers.samples.render(); pickers.ids.render(); }
+function refresh(){ renderPickers(); renderClasses(); renderAcq(); renderChecks(); }
+
+/* ---------- sample classes ---------- */
+const clsSt={q:""};
+const selSamples=()=>[...R.samples].sort((a,b)=>a-b);
+function classCounts(){ const m=new Map(); for(const j of selSamples()){ const c=R.cls.get(j); if(c) m.set(c,(m.get(c)||0)+1); } return m; }
+function renderClasses(){
+  if(!D) return;
+  // status: class row found or not
+  let st="";
+  const fromRow=D.classRow&&R.clsSrc.startsWith("from row");
+  if(fromRow) st=`<div class="msg ok">Classes were read from row ${D.classRow.line} (“${esc(D.classRow.label)}”) of your table. You can change them below.</div>`;
+  else if(D.classRow) st=`<div class="msg ok">Classes are now ${esc(R.clsSrc||"not assigned")}, not taken from row ${D.classRow.line} (“${esc(D.classRow.label)}”) of your table.</div>`;
+  else st=`<div class="msg warn"><b>No row called “class”, “group” or “phenotype” was found in your table.</b> Assign a class to each sample below, or upload a metadata file.</div>`+(R.clsSrc?`<div class="msg ok">Classes ${esc(R.clsSrc)}.</div>`:"");
+  $("clsStatus").innerHTML=st;
+  // per-sample class table
+  const t=clsSt.q.toLowerCase(), js=selSamples().filter(j=>!t||D.header[j].toLowerCase().includes(t));
+  $("clsTable").innerHTML=!R.samples.size?`<div class="pickEmpty">Select the sample columns above first.</div>`
+    :js.length?js.map(j=>{ const c=R.cls.get(j)||""; return `<div class="clsRow${c?"":" none"}" data-j="${j}"><span class="cn" title="${esc(D.header[j])}">${esc(D.header[j])}</span><input type="text" value="${esc(c)}" placeholder="no class" list="clsList" aria-label="Class of ${esc(D.header[j])}"></div>`; }).join("")
+    :`<div class="pickEmpty">No sample matches “${esc(clsSt.q)}”.</div>`;
+  renderClassSummary();
+}
+function renderClassSummary(){
+  const cc=classCounts(), names=[...cc.keys()];
+  const nAss=selSamples().filter(j=>R.cls.get(j)).length;
+  $("clsCnt").textContent=`${nAss} of ${R.samples.size} with a class`;
+  $("clsList").innerHTML=names.map(c=>`<option value="${esc(c)}">`).join("");
+  if(!names.includes(R.gA)) R.gA=""; if(!names.includes(R.gB)) R.gB="";
+  if(names.length===2&&!R.gA&&!R.gB){ R.gA=names[0]; R.gB=names[1]; }
+  $("clsPills").innerHTML=names.map(c=>`<span class="pill">${esc(c)} · <b>${cc.get(c)}</b></span>`).join("");
+  $("clsHint").innerHTML=names.length===0?"No class assigned yet."
+    :names.length===1?"Only one class: at least two are needed."
+    :names.length===2?"Two classes found."
+    :`<b style="color:var(--warn)">${names.length} classes found: choose the two to use for the fold change and p-value.</b>`;
+  for(const [id,k] of [["selA","gA"],["selB","gB"]]){
+    $(id).innerHTML=`<option value="">— select a class —</option>`+names.map(c=>`<option value="${esc(c)}">${esc(c)} (${cc.get(c)} samples)</option>`).join("");
+    $(id).value=R[k];
+  }
+}
+$("clsTable").addEventListener("input",e=>{ const row=e.target.closest(".clsRow"); if(!row) return; const j=+row.dataset.j, v=e.target.value.trim();
+  v?R.cls.set(j,v):R.cls.delete(j); row.classList.toggle("none",!v); R.clsSrc="assigned in the app"; renderClassSummary(); renderChecks(); });
+$("clsQ").oninput=e=>{ clsSt.q=e.target.value; renderClasses(); };
+$("clsApply").onclick=()=>{ const v=$("clsSet").value.trim(), t=clsSt.q.toLowerCase();
+  for(const j of selSamples()) if(!t||D.header[j].toLowerCase().includes(t)){ v?R.cls.set(j,v):R.cls.delete(j); }
+  R.clsSrc="assigned in the app"; renderClasses(); renderChecks(); };
+$("clearCls").onclick=()=>{ for(const j of selSamples()) R.cls.delete(j); R.clsSrc=""; renderClasses(); renderChecks(); };
+$("selA").onchange=e=>{ R.gA=e.target.value; renderChecks(); };
+$("selB").onchange=e=>{ R.gB=e.target.value; renderChecks(); };
+// suggest classes: the part of the sample names (split at - _ . space) that takes a few distinct values, e.g. HILIC-JB-1 -> JB
+$("suggestBtn").onclick=()=>{
+  const js=selSamples(); if(js.length<2){ toastCls("Select at least two sample columns first.","warn"); return; }
+  const tok=js.map(j=>D.header[j].split(/[^A-Za-z0-9]+/).filter(Boolean));
+  const L=Math.min(...tok.map(t=>t.length)); let best=-1,bestD=Infinity;
+  for(let p=0;p<L;p++){ const vals=new Set(tok.map(t=>t[p])); const d=vals.size;
+    if(d>=2&&d<=Math.max(2,Math.floor(js.length/2))&&![...vals].every(v=>/^\d+$/.test(v))&&d<bestD){ best=p; bestD=d; } }
+  if(best<0){ toastCls("No part of the sample names separates them into groups. Assign the classes by hand or upload a metadata file.","warn"); return; }
+  js.forEach((j,i)=>R.cls.set(j,tok[i][best])); R.clsSrc="suggested from the sample names"; renderClasses(); renderChecks();
+};
+function toastCls(m,t){ $("clsStatus").insertAdjacentHTML("beforeend",`<div class="msg ${t}">${esc(m)}</div>`); }
+// metadata file: sample <tab> class
+$("metaBtn").onclick=()=>$("metaIn").click();
+$("metaIn").onchange=()=>{ const f=$("metaIn").files[0]; $("metaIn").value=""; if(!f) return;
+  f.text().then(text=>{
+    text=text.replace(/^\uFEFF/,""); let rows=parseDelimited(text,text.includes("\t")?"\t":detectDelim(text)).filter(r=>r.length>=2&&r[0].trim());
+    if(rows.length&&(/sample|name|file|id/i.test(rows[0][0])&&CLASS_LABEL.test(rows[0][1].trim())||/^(class|group|phenotype|condition|label)/i.test(rows[0][1].trim()))) rows=rows.slice(1);
+    if(!rows.length) throw new Error("No “sample⇥class” lines found in the file.");
+    const meta=rows.map(r=>[r[0].trim(),r[1].trim()]);
+    const norm=x=>x.toLowerCase();
+    let matched=0,added=0; const usedMeta=new Set();
+    R.cls=new Map(); // the metadata file replaces all classes
+    D.header.forEach((h,j)=>{ if(j===R.mz||j===R.rt||R.ids.has(j)||!D.colInfo[j].numeric) return;
+      const H=norm(h); let best=null;
+      for(const [sn,c] of meta){ const S2=norm(sn).replace(/\.(mzml|mzxml|raw|d|cdf|wiff)$/,"");
+        if(H===norm(sn)||H===S2||(H.startsWith(S2)&&/[^a-z0-9]/.test(H[S2.length]||""))){ if(!best||sn.length>best[0].length) best=[sn,c]; } }
+      if(best){ if(best[1]) R.cls.set(j,best[1]); else R.cls.delete(j); usedMeta.add(best[0]); matched++; if(!R.samples.has(j)){ R.samples.add(j); added++; } }
+    });
+    const miss=meta.filter(([sn])=>!usedMeta.has(sn)).map(([sn])=>sn);
+    R.clsSrc=`from the metadata file “${f.name}”`;
+    refresh();
+    toastCls(`Metadata: ${meta.length} samples, ${matched} matched to sample columns${added?` (${added} added to the sample selection)`:""}.`,matched?"ok":"err");
+    if(miss.length) toastCls(`${miss.length} sample(s) in the metadata match no column: ${miss.slice(0,5).join(", ")}${miss.length>5?"…":""}`,"warn");
+  }).catch(e=>toastCls(e.message||String(e),"err"));
+};
+const pickers={
+  samples:makePicker($("pickSamples"),"samples",{count:"cntSamples",allow:j=>D.colInfo[j].numeric}),
+  ids:makePicker($("pickIds"),"ids",{count:"cntIds"})
+};
+
+function validate(){
+  const C=[]; const ci=j=>D.colInfo[j];
+  const need=(k,label)=>{ if(R[k]<0) C.push(["err",`Select the ${label} column.`]); else if(!ci(R[k]).numeric) C.push(["err",`The ${label} column “${esc(ci(R[k]).name)}” is not numeric.`]); else C.push(["ok",`${label[0].toUpperCase()+label.slice(1)}: “${esc(ci(R[k]).name)}”.`]); };
+  need("mz","m/z"); need("rt","retention time");
+  if(R.mz>=0&&ci(R.mz).numeric){ const v=numCol(R.mz); const bad=v.filter(x=>!(x>0)).length; const mx=Math.max(...v.filter(x=>x>0));
+    if(bad) C.push(["warn",`${fmtN(bad)} row(s) have no valid m/z and will be skipped.`]);
+    if(mx>0&&mx<20) C.push(["warn",`The largest m/z value is ${mx.toFixed(3)}: check that this is the m/z column.`]); }
+  if(R.rt>=0&&ci(R.rt).numeric){ const v=numCol(R.rt).filter(x=>isFinite(x)); const mx=Math.max(...v);
+    if(R.rtUnit==="min"&&mx>90) C.push(["warn",`Retention times go up to ${mx.toFixed(1)} but the unit is set to minutes: check the unit.`]);
+    if(R.rtUnit==="s"&&mx<=90) C.push(["warn",`Retention times go up to only ${mx.toFixed(1)} but the unit is set to seconds: check the unit.`]); }
+  C.push(["ok",`${R.ion==="positive"?"Positive":"Negative"} ion mode · retention time in ${R.rtUnit==="s"?"seconds":"minutes"}.`]);
+  if(!(R.rtTol>0)) C.push(["err","The RT tolerance must be above 0 seconds."]);
+  else C.push([R.rtTol>30?"warn":"ok",`RT tolerance: ${R.rtTol} s${R.rtTol>30?" (unusually wide)":""}.`]);
+  if(!(R.corThr>=0&&R.corThr<=1)) C.push(["err","The correlation threshold must be between 0 and 1."]);
+  else C.push(["ok",`Correlation threshold: ${R.corThr}${R.samples.size?"":" (not used: no sample columns)"}.`]);
+  if(R.samples.size) C.push([R.corFilter?"ok":"info",R.corFilter?"Annotations are confirmed by correlation.":"Annotations are not confirmed by correlation: expect many more chance matches."]);
+  if(!(R.rank.fc>=1)) C.push(["err","The fold change of the ranking parameters must be 1 or more (1 = no fold-change threshold)."]);
+  else C.push(["ok",`Ranking: ${rankTxt()}.`]);
+  if(!(R.ppm>=1)) C.push(["err","The mass error must be at least 1 ppm."]);
+  else C.push([R.ppm>50?"warn":"ok",`Mass error: ${R.ppm} ppm${R.ppm>50?" (unusually wide: many features will match several metabolites)":""}.`]);
+  const n=R.samples.size;
+  if(n===0) C.push([R.mode==="classes"?"err":"info",R.mode==="classes"?"Select the sample columns: the fold change and p-value are computed from them.":"No sample columns selected: correlations among features will not be computed."]);
+  else C.push(["ok",`${n} sample columns, used to compute correlations among features${R.mode==="classes"?" and the fold change and p-value":""}.`]);
+  const nonNum=[...R.samples].filter(j=>!ci(j).numeric); if(nonNum.length) C.push(["err",`${nonNum.length} selected sample column(s) are not numeric: ${nonNum.slice(0,3).map(j=>`“${esc(ci(j).name)}”`).join(", ")}${nonNum.length>3?"…":""}`]);
+  if(R.mode==="classes"&&n){
+    const cc=classCounts(), k=cc.size, noCls=selSamples().filter(j=>!R.cls.get(j)).length;
+    if(k===0) C.push(["err","Assign a class to the samples (from a row of the table, in the app or with a metadata file)."]);
+    else if(k===1) C.push(["err",`Only one class (“${esc([...cc.keys()][0])}”): at least two are needed.`]);
+    else if(!R.gA||!R.gB) C.push(["err",`${k} classes found: choose the two classes to compare (A and B).`]);
+    else if(R.gA===R.gB) C.push(["err","Classes A and B must be different."]);
+    else { const a=cc.get(R.gA), b=cc.get(R.gB);
+      if(a<2||b<2) C.push(["err",`Each class needs at least 2 samples (“${esc(R.gA)}”: ${a}, “${esc(R.gB)}”: ${b}).`]);
+      else C.push([a<3||b<3?"warn":"ok",`Comparing “${esc(R.gA)}” (${a} samples) with “${esc(R.gB)}” (${b} samples)${a<3||b<3?": fewer than 3 samples in a class gives unreliable p-values":""}.`]); }
+    if(noCls) C.push(["info",`${noCls} sample column(s) have no class: they are only used for the correlations.`]);
+    const other=k>2&&R.gA&&R.gB?selSamples().filter(j=>{ const c=R.cls.get(j); return c&&c!==R.gA&&c!==R.gB; }).length:0;
+    if(other) C.push(["info",`${other} sample(s) of the other classes are only used for the correlations.`]);
+  }
+  if(R.mode==="columns"){
+    need("fc","fold-change"); need("p","p-value");
+    if(R.p>=0&&ci(R.p).numeric){ const v=numCol(R.p).filter(x=>isFinite(x)); if(v.some(x=>x<0||x>1)) C.push(["err","Some p-values are outside 0–1. Check the p-value column."]); }
+    if(R.fc>=0&&ci(R.fc).numeric){ const v=numCol(R.fc).filter(x=>isFinite(x)); if(v.length&&v.every(x=>x>0)) C.push(["warn","All fold changes are positive: they look like plain ratios, not log2 fold changes. They will be log2-transformed."]); }
+  }
+  if(R.ids.size===0) C.push(["err","Select at least one metabolite identifier column."]);
+  else { const nAnn=annotatedCount(); C.push([nAnn?"ok":"warn",`${R.ids.size} identifier column(s); ${fmtN(nAnn)} of ${fmtN(D.rows.length)} features have an identifier.`]); }
+  return C;
+}
+const numCache=new Map();
+function numCol(j){ if(!numCache.has(j)) numCache.set(j,D.rows.map(r=>{ const v=(r[j]??"").trim(); return v===""?NaN:+v; })); return numCache.get(j); }
+function annotatedCount(){ const ids=[...R.ids]; return D.rows.reduce((n,r)=>n+(ids.some(j=>(r[j]??"").trim()!=="")?1:0),0); }
+function renderChecks(){
+  const C=validate(); const ok=!C.some(c=>c[0]==="err");
+  $("checks").innerHTML=C.map(([t,m])=>`<li class="${t}"><span class="i">${t==="ok"?"✓":t==="warn"?"!":t==="info"?"i":"✕"}</span><span>${m}</span></li>`).join("");
+  $("next1").disabled=!ok; S.maxStep=ok?2:1; renderSteps();
+}
+for(const [s,k] of singles) $(s).onchange=e=>{ R[k]=+e.target.value; if(k==="rt") guessRtUnit(); renderColumns(); };
+$("ionSeg").onchange=e=>{ R.ion=e.target.value; R.ionAuto=""; renderAcq(); renderChecks(); };
+$("rtSeg").onchange=e=>{ R.rtUnit=e.target.value; renderAcq(); renderChecks(); };
+$("ppm").oninput=e=>{ const v=parseFloat(e.target.value); R.ppm=isFinite(v)?v:NaN; renderAcq(); renderChecks(); };
+$("rtTol").oninput=e=>{ const v=parseFloat(e.target.value); R.rtTol=isFinite(v)?v:NaN; renderAcq(); renderChecks(); };
+$("rtTol").onchange=e=>{ if(!(R.rtTol>0)){ R.rtTol=2; e.target.value=2; renderAcq(); renderChecks(); } };
+$("corFilter").onchange=e=>{ R.corFilter=e.target.checked; renderAcq(); renderChecks(); };
+$("corThr").oninput=e=>{ const v=parseFloat(e.target.value); R.corThr=isFinite(v)?v:NaN; renderAcq(); renderChecks(); };
+$("corThr").onchange=e=>{ if(!(R.corThr>=0&&R.corThr<=1)){ R.corThr=isFinite(R.corThr)?Math.min(1,Math.max(0,R.corThr)):0.75; e.target.value=R.corThr; renderAcq(); renderChecks(); } };
+$("ppm").onchange=e=>{ if(!(R.ppm>=1)){ R.ppm=Math.max(1,isFinite(R.ppm)?R.ppm:10); e.target.value=R.ppm; renderAcq(); renderChecks(); } };
+// the correlations below the annotation threshold are not kept, so the ranking cannot use a lower one
+const rankCor=()=>Math.max(R.rank.cor,R.corThr>=0&&R.corThr<=1?R.corThr:0);
+const rankTxt=()=>`dysregulated if ${R.rank.stat==="q"?"q-value":"p-value"} < ${R.rank.p} and fold change > ${R.rank.fc} (or < 1/${R.rank.fc}); correlation r ≥ ${rankCor()}${R.samples.size?"":" (not used: no sample columns)"}; path length ${RANK_PATH}`;
+for(const [id,k] of [["rkStat","stat"],["rkP","p"],["rkCor","cor"]]) $(id).onchange=e=>{ R.rank[k]=k==="stat"?e.target.value:+e.target.value; renderAcq(); renderChecks(); };
+$("rkFc").oninput=e=>{ const v=parseFloat(e.target.value); R.rank.fc=isFinite(v)?v:NaN; renderAcq(); renderChecks(); };
+$("rkFc").onchange=e=>{ if(!(R.rank.fc>=1)){ R.rank.fc=RANK0.fc; e.target.value=RANK0.fc; renderAcq(); renderChecks(); } };
+function renderAcq(){
+  $("rkStat").value=R.rank.stat; $("rkP").value=String(R.rank.p); $("rkCor").value=String(R.rank.cor);
+  if(document.activeElement!==$("rkFc")) $("rkFc").value=isFinite(R.rank.fc)?R.rank.fc:"";
+  $("hRkP").textContent=R.rank.stat==="q"?"Benjamini–Hochberg q-value over all features. Default: p-value below 0.05.":"Not corrected for multiple testing. Default: p-value below 0.05.";
+  $("hRkFc").innerHTML=R.rank.fc>=1?(R.rank.fc===1?"1 = no fold-change threshold. Default 1.2.":`In either direction: above ${R.rank.fc} or below ${+(1/R.rank.fc).toFixed(3)}. Default 1.2.`):`<span style="color:var(--err)">Must be 1 or more.</span>`;
+  $("hRkCor").innerHTML=!R.samples.size?"Needs sample columns: without them the score uses only the feature itself.":rankCor()>R.rank.cor?`<span style="color:var(--warn)">The annotation keeps only pairs with r ≥ ${R.corThr}, so the ranking uses ${R.corThr}.</span>`:"Features of a path must correlate with the ranked feature at or above this value. Default 0.90.";
+  for(const [id,v] of [["ionSeg",R.ion],["rtSeg",R.rtUnit]]) $(id).querySelectorAll("label").forEach(l=>{ const i=l.querySelector("input"), on=i.value===v; i.checked=on; l.classList.toggle("on",on); });
+  $("hIon").textContent=R.ionAuto||"Set by you.";
+  const autoU=R.rtAuto&&((R.rtAuto.includes("seconds (")&&R.rtUnit==="s")||(R.rtAuto.includes("minutes (")&&R.rtUnit==="min"));
+  $("hRtu").textContent=R.rtAuto?(autoU?R.rtAuto:R.rtAuto.replace("Detected","Changed by you; detected")):"Select the retention time column first.";
+  if(document.activeElement!==$("ppm")) $("ppm").value=isFinite(R.ppm)?R.ppm:"";
+  $("hPpm").innerHTML=R.ppm>=1?"Tolerance for matching m/z values. Minimum 1 ppm, default 10 ppm.":`<span style="color:var(--err)">Minimum 1 ppm.</span>`;
+  if(document.activeElement!==$("rtTol")) $("rtTol").value=isFinite(R.rtTol)?R.rtTol:"";
+  if(document.activeElement!==$("corThr")) $("corThr").value=isFinite(R.corThr)?R.corThr:"";
+  $("corFilter").checked=R.corFilter; $("corFilter").disabled=!R.samples.size;
+  $("hCorFilter").innerHTML=R.samples.size?(R.corFilter?"On: two features are linked as isotopes, adducts, in-source fragments or neutral adducts only if they correlate at or above the threshold across samples.":"Off: annotations use only m/z and retention time; correlations are still computed and reported."):"Needs sample columns: without them annotations use only m/z and retention time.";
+  $("hRtTol").innerHTML=R.rtTol>0?`Features of the same molecule must elute within this window. Default 2 s${R.rtUnit==="min"?` (= ${+(R.rtTol/60).toFixed(4)} min)`:""}.`:`<span style="color:var(--err)">Must be above 0.</span>`;
+  $("hCor").innerHTML=R.corThr>=0&&R.corThr<=1?(R.samples.size?"Feature pairs correlated at or above this value across samples are kept (retention time is not considered). Default 0.75.":"Needs sample columns: no correlations without them."):`<span style="color:var(--err)">Between 0 and 1.</span>`;
+}
+$("mode").onchange=e=>{ R.mode=e.target.value; renderColumns(); };
+
+/* ---------- step 3 ---------- */
+function bh(p){ const ix=p.map((v,i)=>i).filter(i=>isFinite(p[i])).sort((a,b)=>p[a]-p[b]), q=p.map(()=>NaN); let m=1; for(let k=ix.length-1;k>=0;k--){ m=Math.min(m,p[ix[k]]*ix.length/(k+1)); q[ix[k]]=m; } return q; }
+function renderReview(){
+  const ci=j=>D.colInfo[j], name=j=>esc(ci(j).name);
+  const valid=D.rows.reduce((n,r,i)=>n+(numCol(R.mz)[i]>0&&isFinite(numCol(R.rt)[i])?1:0),0);
+  const k=[[fmtN(D.rows.length),"features in the file"],[fmtN(valid),"with valid m/z and RT"]];
+  const rows=[["File",`${esc(D.name)} · ${fmtN(D.rows.length)} rows × ${fmtN(D.header.length)} columns`],["m/z",name(R.mz)],["Retention time",`${name(R.rt)} (${R.rtUnit==="s"?"seconds":"minutes"})`],["Ion mode",R.ion==="positive"?"Positive":"Negative"],["Mass error",`${R.ppm} ppm`],["RT tolerance",`${R.rtTol} s`],["Correlation threshold",R.samples.size?String(R.corThr):`${R.corThr} (not used: no sample columns)`],["Confirm annotations by correlation",R.samples.size?(R.corFilter?"Yes":"No"):"No (no sample columns)"],["Ranking",rankTxt()]];
+  if(R.samples.size){
+    k.push([fmtN(R.samples.size),"sample columns"]);
+    let miss=0; for(const j of R.samples){ for(const v of numCol(j)) if(!isFinite(v)||v===0) miss++; }
+    k.push([(100*miss/Math.max(1,R.samples.size*D.rows.length)).toFixed(1)+"%","missing intensities (empty or 0)"]);
+    rows.push(["Sample columns",`<div class="pills">${selSamples().map(j=>`<span class="pill">${name(j)}${R.mode==="classes"&&R.cls.get(j)?` · <b>${esc(R.cls.get(j))}</b>`:""}</span>`).join("")}</div>`],["Correlations among features","Computed from the sample columns"]);
+  } else rows.push(["Sample columns","None: correlations among features will not be computed"]);
+  if(R.mode==="columns"){
+    const p=R.rank.stat==="q"?bh(numCol(R.p)):numCol(R.p); const sig=p.filter(x=>x<R.rank.p).length;
+    k.push([fmtN(sig),`with ${R.rank.stat} < ${R.rank.p}`]);
+    rows.push(["Fold change and p-value","Columns in the table"],["Fold change",name(R.fc)],["p-value",name(R.p)]);
+  } else {
+    const cc=classCounts();
+    k.push([`${cc.get(R.gA)} vs ${cc.get(R.gB)}`,`samples (${R.gA} vs ${R.gB})`]);
+    rows.push(["Fold change and p-value",`Computed from sample classes: <b>${esc(R.gA)}</b> (A, ${cc.get(R.gA)} samples) vs <b>${esc(R.gB)}</b> (B, reference, ${cc.get(R.gB)} samples); fold change = A / B`],["Classes",`<div class="pills">${[...cc].map(([c,nn])=>`<span class="pill">${esc(c)} · <b>${nn}</b></span>`).join("")}</div> <span class="hint">${esc(R.clsSrc||"")}</span>`]);
+  }
+  k.push([fmtN(annotatedCount()),"with an identifier"]);
+  rows.push(["Identifier columns",`<div class="pills">${[...R.ids].sort((a,b)=>a-b).map(j=>`<span class="pill">${name(j)}</span>`).join("")}</div>`]);
+  $("kpis").innerHTML=k.map(([v,l])=>`<div class="kpi"><b>${v}</b><span>${l}</span></div>`).join("");
+  $("summary").innerHTML=rows.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join("");
+  $("rPreview").innerHTML=tableHTML(assignedCols(),20,true);
+  $("procInfo").innerHTML=`Processing file ready: <b>${esc(PROC.name)}</b> · ${fmtN(PROC.nFeat)} features × ${PROC.nCol} columns (feature ID, RT, m/z, ${R.samples.size} samples, fold change, p-value) · ${fmtN(PROC.nIds)} identifiers · ${(PROC.text.length/1048576).toFixed(1)} MB. “Run feature enrichment” annotates it here; the same file can also be annotated from the command line with <code>Rscript feature_annotation/feature_annotation.R ${esc(/\s/.test(PROC.name)?`"${PROC.name}"`:PROC.name)}</code>.`;
+}
+function assignedCols(){
+  const c=[R.mz,R.rt];
+  if(R.mode==="columns") c.push(R.fc,R.p);
+  c.push(...selSamples());
+  c.push(...[...R.ids].sort((a,b)=>a-b));
+  return c.filter(j=>j>=0);
+}
+/* ---------- processing file (input of feature_annotation/feature_annotation.R) ----------
+   features: one row per feature: featureId (row index, from 1), rt, mz, the selected sample columns,
+             foldChange and pValue (null unless taken from columns of the table)
+   metadata: samples (sample, class), identifiers (featureId, column, identifier), parameters */
+let PROC=null;
+function buildProcessing(){
+  const smp=selSamples(), num=v=>{ v=(v??"").trim(); if(v===""||/^(na|nan|null|none|-)$/i.test(v)) return null; const x=+v; return isFinite(x)?x:null; };
+  const cols=["featureId","rt","mz",...smp.map(j=>D.header[j]),"foldChange","pValue"];
+  const fromCols=R.mode==="columns";
+  const data=D.rows.map((r,i)=>{ const row=[i+1,num(r[R.rt]),num(r[R.mz])]; for(const j of smp) row.push(num(r[j]));
+    row.push(fromCols?num(r[R.fc]):null, fromCols?num(r[R.p]):null); return row; });
+  const ids=[]; const idc=[...R.ids].sort((a,b)=>a-b);
+  D.rows.forEach((r,i)=>{ for(const j of idc){ const v=(r[j]??"").trim(); if(v) ids.push({featureId:i+1,column:D.header[j],identifier:v}); } });
+  const stats=fromCols?{source:"columns",foldChangeColumn:D.header[R.fc],pValueColumn:D.header[R.p]}
+    :{source:"classes",groupA:R.gA,groupB:R.gB,foldChange:"A / B",test:"Welch t-test",classSource:R.clsSrc};
+  const obj={
+    format:"featbio-feature-enrichment",formatVersion:1,
+    features:{columns:cols,data},
+    metadata:{
+      samples:smp.map(j=>({sample:D.header[j],class:R.cls.get(j)||null})),
+      identifiers:ids,
+      parameters:{ionMode:R.ion,ppm:R.ppm,rtUnit:R.rtUnit==="s"?"seconds":"minutes",rtTolerance:R.rtTol,rtToleranceUnit:"seconds",
+        correlationThreshold:R.corThr,correlationFilter:R.samples.size>0&&R.corFilter,statistics:stats,
+        ranking:{dysregulatedBy:R.rank.stat==="q"?"q-value":"p-value",threshold:R.rank.p,foldChange:R.rank.fc,correlation:R.rank.cor,pathLength:RANK_PATH},sourceFile:D.name,mzColumn:D.header[R.mz],rtColumn:D.header[R.rt],
+        identifierColumns:idc.map(j=>D.header[j]),nFeatures:D.rows.length,nSamples:smp.length,createdAt:new Date().toISOString()}
+    }
+  };
+  const text=JSON.stringify(obj);
+  PROC={obj,text,name:D.name.replace(/\.[^.]+$/,"")+"_processing.json",nFeat:data.length,nCol:cols.length,nIds:ids.length};
+  return PROC;
+}
+$("dlCfg").onclick=()=>{ if(!PROC) return; const b=new Blob([PROC.text],{type:"application/json"}); const a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download=PROC.name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000); };
+
+/* ---------- navigation ---------- */
+function go(s){
+  if(s>S.maxStep) return;
+  S.step=s;
+  document.querySelectorAll(".pane").forEach(p=>p.hidden=+p.dataset.p!==s);
+  if(s===1) renderColumns();
+  if(s===2){ buildProcessing(); renderReview(); }  // the processing file is (re)built every time the review opens
+  if(s===3&&!RUN.on&&!RUN.done) S.step=s=2;        // step 4 opens only through "Run feature enrichment"
+  renderSteps(); document.querySelector("main").scrollTop=0;
+}
+function renderSteps(){
+  document.querySelectorAll(".step").forEach(b=>{ const s=+b.dataset.s; b.classList.toggle("on",s===S.step); b.classList.toggle("done",s<S.maxStep&&s!==S.step); b.disabled=s>S.maxStep||s===S.step; });
+  $("s0sub").textContent=D?D.name:"CSV, TSV or TXT feature table";
+  $("s1sub").textContent=D&&S.maxStep>=2?`${R.ion==="positive"?"ESI+":"ESI−"} · ${R.ppm} ppm · `+(R.mode==="columns"?`FC/p columns · ${R.samples.size} samples · ${R.ids.size} ID col.`:`${R.gA} vs ${R.gB} · ${R.samples.size} samples · ${R.ids.size} ID col.`):"m/z, RT and data columns";
+}
+$("steps").onclick=e=>{ const b=e.target.closest(".step"); if(b&&!b.disabled) go(+b.dataset.s); };
+$("next0").onclick=()=>go(1); $("next1").onclick=()=>go(2); $("back1").onclick=()=>go(0); $("back2").onclick=()=>go(1);
+
+/* ---------- step 4: the analysis ----------
+   feature_annotation/feature_annotation.js (the JavaScript port of feature_annotation.R) runs in a Web Worker on the processing
+   file and the rules of feature_annotation/annotation_rules.csv (both injected by build_webapp.py). The result is kept in this
+   browser (IndexedDB "featbio", key "latest") and feature-enrichment-results.html#run=latest opens it. */
+const RULES=/*RULES*/null;
+const RUN={on:false,done:false,worker:null,t0:0,timer:null};
+const STAGES=[["Reading the features",0],["Isotopes",0.06],["Adducts and neutral masses",0.16],["In-source fragments",0.22],["Neutral adducts",0.27],["Correlations",0.31],["Fold change and p-value",0.92],["Saving the results",0.97],["Opening the pathway maps",0.995]];
+function setProgress(f,msg){
+  f=Math.max(0,Math.min(1,f)); $("pFill").style.width=(f*100).toFixed(1)+"%"; $("pMsg").textContent=`${msg} · ${Math.round(f*100)} %`;
+  let cur=0; STAGES.forEach(([,a],i)=>{ if(f>=a) cur=i; });
+  $("pStages").innerHTML=STAGES.map(([l],i)=>`<li class="${i<cur?"done":i===cur&&f<1?"on":f>=1?"done":""}">${l}</li>`).join("");
+}
+function idbSave(rec){ return new Promise((res,rej)=>{ const q=indexedDB.open("featbio",1);
+  q.onupgradeneeded=()=>q.result.createObjectStore("runs"); q.onerror=()=>rej(q.error);
+  q.onsuccess=()=>{ const db=q.result, tx=db.transaction("runs","readwrite"); tx.objectStore("runs").put(rec,"latest"); tx.oncomplete=()=>{ db.close(); res(); }; tx.onerror=()=>rej(tx.error); }; }); }
+function runFinished(err){
+  RUN.on=false; clearInterval(RUN.timer); if(RUN.worker){ RUN.worker.terminate(); RUN.worker=null; }
+  $("cancelRun").hidden=true; $("back3").disabled=false;
+  if(err){ $("runTitle").textContent="The analysis stopped"; $("runOut").innerHTML=`<div class="msg err">${esc(err)}</div>`; }
+}
+async function afterRun(res){
+  const name=PROC.name.replace(/_processing\.json$/,"");
+  setProgress(0.97,"Saving the results in this browser");
+  try{ await idbSave({name,savedAt:new Date().toISOString(),annotation:res.annotation,cor:res.cor}); }
+  catch(e){ return runFinished("Could not keep the results in this browser ("+(e.message||e)+"). Download the processing file and use feature_annotation.R instead."); }
+  RUN.done=true; runFinished(); const sec=((performance.now()-RUN.t0)/1000).toFixed(1), c=res.annotation.counts;
+  setProgress(1,`Done in ${sec} s`); $("runTitle").textContent="Feature enrichment done";
+  $("runOut").innerHTML=`<div class="msg ok">${fmtN(c.features)} features · ${fmtN(c.isotopeGroups)} isotope groups · ${fmtN(c.adductGroups)} neutral masses from adducts · ${fmtN(c.inSourceFragmentGroups)} in-source fragment and ${fmtN(c.neutralAdductGroups)} neutral adduct groups · ${fmtN(c.correlations)} correlated pairs. Opening the pathway maps…</div>`;
+  $("openRes").hidden=false; $("s3sub").textContent=`done in ${sec} s`;
+  setTimeout(()=>{ location.href="feature-enrichment-results.html#run=latest"; },700);
+}
+function startRun(){
+  if(!PROC) buildProcessing();
+  RUN.on=true; RUN.done=false; S.maxStep=3; go(3);
+  $("runTitle").textContent="Running the feature enrichment"; $("runOut").innerHTML=""; $("openRes").hidden=true; $("cancelRun").hidden=false; $("back3").disabled=true; $("s3sub").textContent="running…";
+  RUN.t0=performance.now(); clearInterval(RUN.timer); RUN.timer=setInterval(()=>{ $("pTime").textContent=`${((performance.now()-RUN.t0)/1000).toFixed(0)} s`; },500);
+  setProgress(0,"Starting");
+  let w=null; try{ w=new Worker(URL.createObjectURL(new Blob([$("feWorker").textContent],{type:"text/javascript"}))); }catch(_){ w=null; }
+  if(!w){   // no workers (some file:// setups): run on this page; the page freezes until it is done
+    setProgress(0.02,"Running (this page will not respond until it is done)");
+    setTimeout(()=>{ try{ const fn=new Function($("feWorker").textContent+"; return runFeatureAnnotation;")(); afterRun(fn(PROC.obj,RULES,()=>{})); }catch(e){ runFinished(e.message||String(e)); } },50);
+    return; }
+  RUN.worker=w;
+  w.onmessage=e=>{ const m=e.data; if(m.type==="progress") setProgress(m.f*0.96,m.m); else if(m.type==="done") afterRun(m.res); else if(m.type==="error") runFinished(m.message); };
+  w.onerror=e=>{ e.preventDefault(); runFinished(e.message||"The analysis failed"); };
+  w.postMessage({proc:PROC.obj,rules:RULES});
+}
+$("run").onclick=startRun;
+$("cancelRun").onclick=()=>{ runFinished(); S.maxStep=2; $("s3sub").textContent="cancelled"; go(2); };
+$("back3").onclick=()=>{ if(!RUN.on){ S.maxStep=2; go(2); } };
+
+/* ---------- upload wiring ---------- */
+const drop=$("drop"), fileIn=$("fileIn");
+drop.onclick=()=>fileIn.click();
+drop.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); fileIn.click(); } };
+const resetUI=()=>{ numCache.clear(); pickers.samples.reset(); pickers.ids.reset(); clsSt.q=""; $("clsQ").value=""; $("clsSet").value=""; };
+fileIn.onchange=()=>{ resetUI(); loadFile(fileIn.files[0]); fileIn.value=""; };
+drop.addEventListener("dragover",e=>{ e.preventDefault(); drop.classList.add("over"); });
+drop.addEventListener("dragleave",()=>drop.classList.remove("over"));
+drop.addEventListener("drop",e=>{ e.preventDefault(); drop.classList.remove("over"); resetUI(); loadFile(e.dataTransfer.files[0]); });
+
+/* ---------- light / dark switch (shared with the Pathway enrichment dashboard) ---------- */
+const themeEl=$("theme");
+const ICON_MOON='<svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+const ICON_SUN='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v2.5M12 20v2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M1.5 12H4M20 12h2.5M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></svg>';
+const isDark=()=>{ const t=document.documentElement.getAttribute("data-theme"); return t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches; };
+function paintThemeBtn(){ const d=isDark(); themeEl.innerHTML=d?ICON_SUN:ICON_MOON; themeEl.title=d?"Switch to light mode":"Switch to dark mode"; }
+function applyTheme(v){ if(v==="auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme",v); try{ localStorage.setItem("pe-theme",v); }catch(_){} paintThemeBtn(); }
+themeEl.onclick=()=>applyTheme(isDark()?"light":"dark");
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",paintThemeBtn);
+{ let t="auto"; try{ t=localStorage.getItem("pe-theme")||"auto"; }catch(_){} if(t!=="auto") document.documentElement.setAttribute("data-theme",t); paintThemeBtn(); }
+go(0);
+</script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+{
+ "_note": "Curated display labels. Metabolites keyed by BiGG base id (no compartment); reactions keyed by BiGG reaction id -> main gene / protein alias.",
+ "metabolites": {
+  "13dpg":"1,3-Bisphosphoglycerate","2pg":"2-Phosphoglycerate","3pg":"3-Phosphoglycerate","6pgc":"6-Phosphogluconate",
+  "6pgl":"6-Phosphogluconolactone","accoa":"Acetyl-CoA","adp":"ADP","akg":"α-Ketoglutarate","amp":"AMP","asp__L":"Aspartate",
+  "atp":"ATP","cit":"Citrate","co2":"CO₂","coa":"CoA","dhap":"DHAP","e4p":"Erythrose 4-phosphate","f6p":"Fructose 6-phosphate",
+  "fad":"FAD","fadh2":"FADH₂","fdp":"Fructose 1,6-bisphosphate","fum":"Fumarate","g3p":"Glyceraldehyde 3-phosphate",
+  "g6p":"Glucose 6-phosphate","gdp":"GDP","glc__D":"Glucose","glu__L":"Glutamate","gtp":"GTP","h2o":"H₂O","h":"H⁺",
+  "icit":"Isocitrate","lac__L":"Lactate","mal__L":"Malate","nad":"NAD⁺","nadh":"NADH","nadp":"NADP⁺","nadph":"NADPH",
+  "oaa":"Oxaloacetate","pep":"Phosphoenolpyruvate","pi":"Pi","prpp":"PRPP","pyr":"Pyruvate","r1p":"Ribose 1-phosphate",
+  "r5p":"Ribose 5-phosphate","ru5p__D":"Ribulose 5-phosphate","s7p":"Sedoheptulose 7-phosphate","succ":"Succinate",
+  "succoa":"Succinyl-CoA","xu5p__D":"Xylulose 5-phosphate"
+ },
+ "reactions": {
+  "TALA":"TALDO1","MDHm":"MDH2","ACONTm":"ACO2","CSm":"CS","SUCD1m":"SDH","ASPTA":"GOT1","AKGMALtm":"SLC25A11 (OGC)",
+  "EX_lac__L_e":"Lactate exchange","PGM":"PGAM","PGK":"PGK1","FBA":"ALDO","PGL":"PGLS","TKT2":"TKT","CO2t":"CO₂ diffusion",
+  "AKGDm":"OGDH complex","ENO":"ENO","GAPD":"GAPDH","NDPK1m":"NME","TPI":"TPI1","ICDHxm":"IDH3","ASPTAm":"GOT2",
+  "PDHm":"PDH complex","HEX1":"HK","SUCOAS1m":"SUCLG","PGI":"GPI","PFK":"PFK","FUMm":"FH","GLCt1":"GLUT (SLC2A)",
+  "LDH_L":"LDH","EX_co2_e":"CO₂ exchange","ASPGLUm":"AGC (SLC25A12/13)","PRPPS":"PRPS","PYRt2m":"MPC","MDH":"MDH1",
+  "PPM":"PGM","TKT1":"TKT","G6PDH2r":"G6PD","GND":"PGD","RPE":"RPE","CO2tm":"CO₂ diffusion","PYK":"PK","RPI":"RPIA",
+  "L_LACt2r":"MCT (SLC16A)"
+ }
+}
