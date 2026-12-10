@@ -1,0 +1,76 @@
+name: CI/CD
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set Docker image name
+        run: |
+          echo "IMAGE_NAME=ghcr.io/${GITHUB_REPOSITORY,,}:latest" >> "$GITHUB_ENV"
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build Docker image
+        run: |
+          docker build -t "$IMAGE_NAME" .
+
+      - name: Check web application
+        run: |
+          docker run -d \
+            --name featbio_test \
+            -p 8080:80 \
+            "$IMAGE_NAME"
+
+          curl --fail --retry 10 --retry-connrefused \
+            http://localhost:8080/
+
+          docker rm -f featbio_test
+
+      - name: Push image to GitHub Container Registry
+        run: |
+          docker push "$IMAGE_NAME"
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Deploy to VPS
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          password: ${{ secrets.VPS_PASSWORD }}
+          script: |
+            set -e
+
+            IMAGE_NAME=$(echo "ghcr.io/${{ github.repository }}:latest" | tr '[:upper:]' '[:lower:]')
+
+            docker pull "$IMAGE_NAME"
+
+            docker stop featbio_app || true
+            docker rm featbio_app || true
+
+            docker run -d \
+              --name featbio_app \
+              --restart unless-stopped \
+              -p 10001:80 \
+              "$IMAGE_NAME"
