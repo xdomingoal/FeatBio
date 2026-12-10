@@ -7,6 +7,7 @@
 <meta name="description" content="FeatBio: pathway and feature enrichment for human metabolism (Human-GEM, Recon3D, BiGG).">
 <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
 <link rel="stylesheet" href="assets/site.css">
+<script src="assets/consent.js"></script>
 </head>
 <body>
 
@@ -27,20 +28,37 @@
 
   <h2>Does this website use cookies?</h2>
   <p><strong>No.</strong> FeatBio does not set any cookies, and it does not use analytics, advertising, tracking pixels, social-media plugins or any other third-party service. Fonts and images are served from this website itself, so loading a page does not contact any other server.</p>
+  <p>It does use your browser's own storage, to which the same European rules apply. That is why we ask for your permission before keeping anything for later visits.</p>
 
-  <h2>Local storage</h2>
-  <p>FeatBio keeps the following in your browser's own storage (local storage, and IndexedDB for the analysis):</p>
+  <h2>Your choice</h2>
+  <p><strong data-consent-status>Your choice is shown here when JavaScript is enabled.</strong></p>
+  <p><button type="button" class="btn-secondary" data-consent-open>Change your choice</button></p>
+  <ul>
+    <li><strong>Accept:</strong> the items under "With your permission" are kept in this browser for your next visits.</li>
+    <li><strong>Reject</strong>, or no answer: FeatBio works in the same way, but these items are only kept for the current session.</li>
+  </ul>
+  <p>You can change your choice at any time here or through "Cookie settings" at the bottom of every page. If you change from accept to reject, what was kept for later visits is erased. We ask again after 12 months, or if what we store changes.</p>
+
+  <h2>With your permission</h2>
   <table>
     <tr><th>Name</th><th>Purpose</th><th>Content</th><th>Duration</th></tr>
-    <tr><td><code>pe-theme</code></td><td>Remember whether you chose light or dark mode</td><td><code>light</code> or <code>dark</code></td><td>Until you clear your browser data</td></tr>
-    <tr><td><code>pe-side-w</code></td><td>Remember the width of the side panels of the feature results</td><td>A number of pixels</td><td>Until you clear your browser data</td></tr>
-    <tr><td><code>featbio</code> (IndexedDB)</td><td>Open the results of your last feature enrichment, also on a later visit</td><td>The result of the last analysis: features, mean intensities, statistics, correlations, identifiers and annotations</td><td>Until you run another analysis or clear your browser data</td></tr>
-    <tr><td><code>pe-fe-marks|…</code></td><td>Remember the features you annotated, flagged or discarded</td><td>Name of your file, date of the analysis, and your marks</td><td>Until you remove the marks or clear your browser data</td></tr>
+    <tr><td><code>pe-theme</code><br>(local storage)</td><td>Remember whether you chose light or dark mode</td><td><code>light</code>, <code>dark</code> or <code>auto</code></td><td>Until you reject or clear your browser data</td></tr>
+    <tr><td><code>pe-side-w</code><br>(local storage)</td><td>Remember the width of the side panels of the feature results</td><td>A number of pixels</td><td>Until you reject or clear your browser data</td></tr>
+    <tr><td><code>pe-fe-marks|…</code><br>(local storage)</td><td>Remember the features you annotated, flagged or discarded</td><td>Name of your file, date of the analysis, and your marks</td><td>Until you reject or clear your browser data</td></tr>
+    <tr><td><code>featbio</code><br>(IndexedDB)</td><td>Open your last feature enrichment on a later visit</td><td>The result of the last analysis: features, mean intensities, statistics, correlations, identifiers and annotations</td><td>Until you run another analysis, reject or clear your browser data</td></tr>
   </table>
-  <p>This information stays on your device: it is never sent to any server and is not used to identify or track you. It is only used to provide the functions you asked for. On a shared computer, anyone using the same browser profile could open your last analysis. You can delete it at any time through your browser's settings ("clear site data").</p>
+
+  <h2>Necessary, without permission</h2>
+  <table>
+    <tr><th>Name</th><th>Purpose</th><th>Content</th><th>Duration</th></tr>
+    <tr><td><code>fb-consent</code><br>(local storage)</td><td>Remember your choice, so we do not ask on every page</td><td>Accepted or rejected, and the date</td><td>12 months; then we ask again</td></tr>
+    <tr><td><code>pe-…</code><br>(session storage)</td><td>Keep your display settings and marks while you use the website</td><td>As in the table above</td><td>Until you close the tab</td></tr>
+    <tr><td><code>featbio</code> (IndexedDB) and <code>fb-session</code> (session storage)</td><td>Pass the analysis you run to the results page</td><td>The result of the analysis, and a random number that links it to the open tab</td><td>The number, until you close the tab. The analysis can no longer be opened after that, and is erased the next time FeatBio is opened in this browser</td></tr>
+  </table>
+  <p>All this information stays on your device: it is never sent to any server and is not used to identify or track you. If you accept on a shared computer, anyone using the same browser profile could open your last analysis. You can also delete everything at any time in your browser's settings ("clear site data").</p>
 
   <h2>Your data</h2>
-  <p>The identifiers and values you type or upload are processed entirely in your browser. They are never uploaded or shared. In Pathway enrichment they disappear when you close or reload the page; in Feature Enrichment, the last analysis is kept in your browser as described above.</p>
+  <p>The identifiers and values you type or upload are processed entirely in your browser. They are never uploaded or shared. In Pathway enrichment they disappear when you close or reload the page; in Feature Enrichment, the last analysis is kept as described above.</p>
 
   <h2>Links to other websites</h2>
   <p>The dashboards link to external databases (for example KEGG, HMDB, ChEBI, PubChem, UniProt, Ensembl, NCBI, BiGG and Metabolic Atlas). Those sites are only contacted if you click a link, and they have their own cookie and privacy policies.</p>
@@ -63,7 +81,7 @@
       </div>
     </div>
     <div class="footer-funding-logos"><a href="https://www.urv.cat/" target="_blank" rel="noopener"><img src="assets/img/urv_logo.png" alt="Universitat Rovira i Virgili"></a><a href="https://www.eurecat.org/" target="_blank" rel="noopener"><img src="assets/img/eurecat_logo.png" alt="EURECAT"></a><a href="https://metsyslab.com/" target="_blank" rel="noopener"><img src="assets/img/metsyslab_logo.png" alt="MetSysLab"></a><a href="https://www.ciencia.gob.es/" target="_blank" rel="noopener"><img src="assets/img/miciu_logo.jpg" alt="MICIU"></a></div>
-    <div class="footer-links"><a href="cookies.html">Cookies Policy</a></div>
+    <div class="footer-links"><a href="cookies.html">Cookies Policy</a> · <button type="button" data-consent-open>Cookie settings</button></div>
   </div>
 </footer>
 <script src="assets/stats.js"></script>

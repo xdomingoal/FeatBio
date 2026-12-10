@@ -37,6 +37,7 @@ body{margin:0;font:14px/1.45 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",R
 .site-header .themeBtn:hover{background:#18181b}
 .site-footer{background:#050505;border-top:1px solid #18181b;padding:8px 20px;display:flex;align-items:center;justify-content:center;gap:28px;flex-wrap:wrap}
 .site-footer p{margin:0;color:#71717a;font-size:11.5px;font-weight:600}
+.site-footer p a{color:#a1a1aa;text-decoration:none}.site-footer p a:hover{color:#fff}
 .footer-funding-logos{display:flex;align-items:center;gap:20px}
 .footer-funding-logos img{height:45px;width:auto;max-width:140px;object-fit:contain;transition:transform .2s;display:block}
 .footer-funding-logos a:hover img{transform:scale(1.05)}
@@ -208,6 +209,7 @@ button.tbtn.on{background:var(--hovBg);border-color:var(--accent);color:var(--ac
 .fsz button.big{font-size:16px}.fsz button.small{font-size:11.5px}
 .fsz span{width:1px;align-self:stretch;background:var(--line)}
 </style>
+<script src="assets/consent.js"></script>
 </head>
 <body>
 <header class="site-header">
@@ -369,6 +371,7 @@ button.tbtn.on{background:var(--hovBg);border-color:var(--accent);color:var(--ac
 <footer class="site-footer">
   <p>This research has been funded by the project PID2024-159303OB-I00.</p>
   <div class="footer-funding-logos"><!--LOGOS--></div>
+  <p><a href="cookies.html">Cookies Policy</a> · <button type="button" data-consent-open>Cookie settings</button></p>
 </footer>
 
 <script src="data/featbio-data.js"></script>
@@ -1025,19 +1028,16 @@ function feSetCorPairs(I,Jx,R,m,name){
   for(let k=0;k<m;k++){ let x=fill[I[k]]++; nb[x]=Jx[k]; rr[x]=R[k]; x=fill[Jx[k]]++; nb[x]=I[k]; rr[x]=R[k]; }
   FE.cor={off,nb,r:rr,n:m}; FE.corName=name; FE.rankC=new Map(); FE.Nc=new Map(); FE.nbF=new Map();
 }
-// the last analysis run in feature-enrichment.html (step 4), kept in IndexedDB
-function idbLatest(){ return new Promise(res=>{ let q; try{ q=indexedDB.open("featbio",1); }catch(_){ return res(null); }
-  q.onupgradeneeded=()=>q.result.createObjectStore("runs"); q.onerror=()=>res(null);
-  q.onsuccess=()=>{ const db=q.result; try{ const g=db.transaction("runs").objectStore("runs").get("latest"); g.onsuccess=()=>{ db.close(); res(g.result||null); }; g.onerror=()=>{ db.close(); res(null); }; }catch(_){ db.close(); res(null); } }; }); }
+// the last analysis run in feature-enrichment.html (step 4), kept in IndexedDB (assets/consent.js)
 async function feLoadLatest(){
   document.getElementById("feFileList").innerHTML='<div class="hint">Loading the last analysis…</div>';
-  const rec=await idbLatest(); if(!rec){ FE.err="No analysis was found in this browser."; renderSummary(); return; }
+  const rec=await FBStore.loadRun(); if(!rec){ FE.err="No analysis was found in this browser."; renderSummary(); return; }
   try{ feLoadAnnotation(rec.annotation,`${rec.name} · analysed on ${new Date(rec.savedAt).toLocaleString()}`); SP.b=null;
     if(rec.cor&&rec.cor.n) feSetCorPairs(rec.cor.i,rec.cor.j,rec.cor.r,rec.cor.n,"correlations from the same analysis"); FE.err=""; }
   catch(e){ FE.err=e.message; }
   feRefresh(); renderSummary();
 }
-async function feOfferLatest(){ const rec=await idbLatest(), el=document.getElementById("feLatest"); if(!rec||FE.loaded){ el.innerHTML=""; return; }
+async function feOfferLatest(){ const rec=await FBStore.loadRun(), el=document.getElementById("feLatest"); if(!rec||FE.loaded){ el.innerHTML=""; return; }
   el.innerHTML=`<button id="feLatestBtn">Open the last analysis</button> <span class="hint">${esc(rec.name)} · ${new Date(rec.savedAt).toLocaleString()}</span>`;
   document.getElementById("feLatestBtn").onclick=feLoadLatest; }
 function feDownload(name,parts,type){ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob(parts,{type})); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); }
@@ -1072,13 +1072,13 @@ function feMatch(){
     if(ev.size){ FE.mzEv.set(b,[...ev.values()]); for(const fi of ev.keys()) FE.fMzB[fi].add(b); } }
   feBonus(); marksLoad(); applyMarks();
 }
-// ---------- user marks, per feature + metabolite, kept in localStorage ----------
+// ---------- user marks, per feature + metabolite, kept in the browser (FBStore, assets/consent.js) ----------
 //   ann: annotated by the user · rev: to review · dis: discarded match
 const mkKey=(fi,b)=>fi+"|"+b, MK=["ann","rev","dis"];
 const marksKey=()=>"pe-fe-marks|"+(FE.P?.sourceFile||FE.name||"")+"|"+(FE.P?.annotatedAt||"");
-function marksLoad(){ FE.marks=new Map(); let a=[]; try{ a=JSON.parse(localStorage.getItem(marksKey())||"[]"); }catch(_){}
+function marksLoad(){ FE.marks=new Map(); let a=[]; try{ a=JSON.parse(FBStore.get(marksKey())||"[]"); }catch(_){}
   for(const x of a){ const fi=FE.fidIdx.get(+x.f); if(fi!=null&&baseMets.has(x.b)){ const m={fi,b:x.b,t:x.t||""}; MK.forEach(k=>m[k]=!!x[k]); FE.marks.set(mkKey(fi,x.b),m); } } }
-function marksSave(){ try{ localStorage.setItem(marksKey(),JSON.stringify([...FE.marks.values()].map(x=>{ const o={f:+FE.fid[x.fi],b:x.b,t:x.t}; MK.forEach(k=>{ if(x[k]) o[k]=1; }); return o; }))); }catch(_){} }
+function marksSave(){ try{ FBStore.set(marksKey(),JSON.stringify([...FE.marks.values()].map(x=>{ const o={f:+FE.fid[x.fi],b:x.b,t:x.t}; MK.forEach(k=>{ if(x[k]) o[k]=1; }); return o; }))); }catch(_){} }
 const feMark=(fi,b)=>FE.marks?.get(mkKey(fi,b))||{};
 const isDis=(fi,b)=>!!FE.disB?.get(b)?.has(fi);
 const idIn=(fi,b)=>(FE.idB0.get(b)||[]).includes(fi);
@@ -1471,9 +1471,9 @@ window.addEventListener("mousemove",e=>{ const g=CH.drag; if(!g||!CH.svg) return
 window.addEventListener("mouseup",()=>{ if(CH.drag){ CH.moved=CH.drag.moved; CH.drag=null; CH.svg?.classList.remove("drag"); } });
 
 // ---------- side panels: drag their left edge to widen them (never narrower than the default) ----------
-{ const side=document.getElementById("side"), grip=document.getElementById("sideGrip"), W0=440; let w=+localStorage.getItem("pe-side-w")||W0, st=null;
+{ const side=document.getElementById("side"), grip=document.getElementById("sideGrip"), W0=440; let w=+FBStore.get("pe-side-w")||W0, st=null;
   const apply=()=>{ const max=Math.max(W0,(side.parentNode.clientWidth||2000)-320); w=Math.max(W0,Math.min(w,max)); side.style.width=w+"px"; };
-  const redraw=()=>{ try{ localStorage.setItem("pe-side-w",w); }catch(_){} renderSpec(); renderChub(); };
+  const redraw=()=>{ try{ FBStore.set("pe-side-w",w); }catch(_){} renderSpec(); renderChub(); };
   side.style.width=Math.max(W0,w)+"px";
   grip.onmousedown=e=>{ st={x:e.clientX,w:side.getBoundingClientRect().width}; grip.classList.add("on"); document.body.style.cursor="ew-resize"; e.preventDefault(); };
   window.addEventListener("mousemove",e=>{ if(!st) return; w=st.w+(st.x-e.clientX); apply(); });
@@ -1522,7 +1522,7 @@ const ICON_SUN='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path 
 const isDark=()=>{ const t=document.documentElement.getAttribute("data-theme"); return t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches; };
 function paintThemeBtn(){ const d=isDark(); themeEl.innerHTML=d?ICON_SUN:ICON_MOON; themeEl.title=d?"Switch to light mode":"Switch to dark mode"; }
 function applyTheme(v){ if(v==="auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme",v);
-  try{ localStorage.setItem("pe-theme",v); }catch(_){}
+  try{ FBStore.set("pe-theme",v); }catch(_){}
   paintThemeBtn(); readPal(); paintScale(); renderChips(); if(S.pw!=null) renderAll(); }
 themeEl.onclick=()=>applyTheme(isDark()?"light":"dark");
 document.getElementById("pwSel").onchange=e=>selectPw(+e.target.value); document.getElementById("pwHitsOnly").onchange=renderPwList;
@@ -1536,7 +1536,7 @@ document.getElementById("hubHitOnly").onchange=()=>{ hubSt.keep=false; hubSt.vie
 window.addEventListener("resize",()=>{ if(S.tab==="hubs") renderHubs(); if(S.tab==="map"){ renderSpec(); renderChub(); } });
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{ paintThemeBtn(); readPal(); paintScale(); renderChips(); renderAll(); });
 function paintScale(){ document.getElementById("scale").style.background=`linear-gradient(90deg,${fcColor(-2.5)},${fcColor(-1)},${css("--neutral")},${fcColor(1)},${fcColor(2.5)})`; }
-{ let t="auto"; try{ t=localStorage.getItem("pe-theme")||"auto"; }catch(_){} if(t!=="auto") document.documentElement.setAttribute("data-theme",t); paintThemeBtn(); readPal(); paintScale(); }
+{ let t="auto"; try{ t=FBStore.get("pe-theme")||"auto"; }catch(_){} if(t!=="auto") document.documentElement.setAttribute("data-theme",t); paintThemeBtn(); readPal(); paintScale(); }
 
 // deep links: #pw=<id or name>&tab=<tab>&sp=<node spacing>&whole=1
 function readHash(){ const h=new URLSearchParams(location.hash.slice(1)); const q=h.get("pw");

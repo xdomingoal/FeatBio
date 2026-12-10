@@ -30,6 +30,7 @@ body{margin:0;font:14px/1.45 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",R
 .themeBtn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .site-footer{background:#050505;border-top:1px solid #18181b;padding:8px 20px;display:flex;align-items:center;justify-content:center;gap:28px;flex-wrap:wrap}
 .site-footer p{margin:0;color:#71717a;font-size:11.5px;font-weight:600}
+.site-footer p a{color:#a1a1aa;text-decoration:none}.site-footer p a:hover{color:#fff}
 .footer-funding-logos{display:flex;align-items:center;gap:20px}
 .footer-funding-logos img{height:45px;width:auto;max-width:140px;object-fit:contain;display:block}
 
@@ -156,6 +157,7 @@ a.btnlink{padding:6px 12px;border-radius:6px;background:var(--accent);color:#fff
 .kpi span{font-size:11px;color:var(--muted)}
 @media (max-width:760px){.grid2{grid-template-columns:1fr}.steps{flex-direction:column}.step{border-right:none;border-bottom:1px solid var(--line)}.mode{flex-direction:column}}
 </style>
+<script src="assets/consent.js"></script>
 </head>
 <body>
 <header class="site-header">
@@ -341,6 +343,7 @@ a.btnlink{padding:6px 12px;border-radius:6px;background:var(--accent);color:#fff
 <footer class="site-footer">
   <p>This research has been funded by the project PID2024-159303OB-I00.</p>
   <div class="footer-funding-logos"><a href="https://www.urv.cat/" target="_blank" rel="noopener"><img src="assets/img/urv_logo.png" alt="Universitat Rovira i Virgili"></a><a href="https://www.eurecat.org/" target="_blank" rel="noopener"><img src="assets/img/eurecat_logo.png" alt="EURECAT"></a><a href="https://metsyslab.com/" target="_blank" rel="noopener"><img src="assets/img/metsyslab_logo.png" alt="MetSysLab"></a><a href="https://www.ciencia.gob.es/" target="_blank" rel="noopener"><img src="assets/img/miciu_logo.jpg" alt="MICIU"></a></div>
+  <p><a href="cookies.html">Cookies Policy</a> · <button type="button" data-consent-open>Cookie settings</button></p>
 </footer>
 
 <script id="feWorker" type="text/plain">/*WORKER*/</script>
@@ -819,7 +822,7 @@ $("next0").onclick=()=>go(1); $("next1").onclick=()=>go(2); $("back1").onclick=(
 /* ---------- step 4: the analysis ----------
    feature_annotation/feature_annotation.js (the JavaScript port of feature_annotation.R) runs in a Web Worker on the processing
    file and the rules of feature_annotation/annotation_rules.csv (both injected by build_webapp.py). The result is kept in this
-   browser (IndexedDB "featbio", key "latest") and feature-enrichment-results.html#run=latest opens it. */
+   browser (IndexedDB "featbio", see assets/consent.js) and feature-enrichment-results.html#run=latest opens it. */
 const RULES=/*RULES*/null;
 const RUN={on:false,done:false,worker:null,t0:0,timer:null};
 const STAGES=[["Reading the features",0],["Isotopes",0.06],["Adducts and neutral masses",0.16],["In-source fragments",0.22],["Neutral adducts",0.27],["Correlations",0.31],["Fold change and p-value",0.92],["Saving the results",0.97],["Opening the pathway maps",0.995]];
@@ -828,9 +831,6 @@ function setProgress(f,msg){
   let cur=0; STAGES.forEach(([,a],i)=>{ if(f>=a) cur=i; });
   $("pStages").innerHTML=STAGES.map(([l],i)=>`<li class="${i<cur?"done":i===cur&&f<1?"on":f>=1?"done":""}">${l}</li>`).join("");
 }
-function idbSave(rec){ return new Promise((res,rej)=>{ const q=indexedDB.open("featbio",1);
-  q.onupgradeneeded=()=>q.result.createObjectStore("runs"); q.onerror=()=>rej(q.error);
-  q.onsuccess=()=>{ const db=q.result, tx=db.transaction("runs","readwrite"); tx.objectStore("runs").put(rec,"latest"); tx.oncomplete=()=>{ db.close(); res(); }; tx.onerror=()=>rej(tx.error); }; }); }
 function runFinished(err){
   RUN.on=false; clearInterval(RUN.timer); if(RUN.worker){ RUN.worker.terminate(); RUN.worker=null; }
   $("cancelRun").hidden=true; $("back3").disabled=false;
@@ -839,7 +839,7 @@ function runFinished(err){
 async function afterRun(res){
   const name=PROC.name.replace(/_processing\.json$/,"");
   setProgress(0.97,"Saving the results in this browser");
-  try{ await idbSave({name,savedAt:new Date().toISOString(),annotation:res.annotation,cor:res.cor}); }
+  try{ await FBStore.saveRun({name,savedAt:new Date().toISOString(),annotation:res.annotation,cor:res.cor}); }
   catch(e){ return runFinished("Could not keep the results in this browser ("+(e.message||e)+"). Download the processing file and use feature_annotation.R instead."); }
   RUN.done=true; runFinished(); const sec=((performance.now()-RUN.t0)/1000).toFixed(1), c=res.annotation.counts;
   setProgress(1,`Done in ${sec} s`); $("runTitle").textContent="Feature enrichment done";
@@ -883,10 +883,10 @@ const ICON_MOON='<svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7
 const ICON_SUN='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v2.5M12 20v2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M1.5 12H4M20 12h2.5M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></svg>';
 const isDark=()=>{ const t=document.documentElement.getAttribute("data-theme"); return t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches; };
 function paintThemeBtn(){ const d=isDark(); themeEl.innerHTML=d?ICON_SUN:ICON_MOON; themeEl.title=d?"Switch to light mode":"Switch to dark mode"; }
-function applyTheme(v){ if(v==="auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme",v); try{ localStorage.setItem("pe-theme",v); }catch(_){} paintThemeBtn(); }
+function applyTheme(v){ if(v==="auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme",v); try{ FBStore.set("pe-theme",v); }catch(_){} paintThemeBtn(); }
 themeEl.onclick=()=>applyTheme(isDark()?"light":"dark");
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change",paintThemeBtn);
-{ let t="auto"; try{ t=localStorage.getItem("pe-theme")||"auto"; }catch(_){} if(t!=="auto") document.documentElement.setAttribute("data-theme",t); paintThemeBtn(); }
+{ let t="auto"; try{ t=FBStore.get("pe-theme")||"auto"; }catch(_){} if(t!=="auto") document.documentElement.setAttribute("data-theme",t); paintThemeBtn(); }
 go(0);
 </script>
 </body>

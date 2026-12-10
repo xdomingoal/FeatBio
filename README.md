@@ -44,6 +44,10 @@ python3 "modules/FeatBio Data Update.py"
 
 The same Human-GEM release always gives the same database and maps.
 
+## Cookies and browser storage
+
+FeatBio sets no cookies. It can keep the last analysis, the user's marks and the display settings in the browser, so every page asks for permission first (`webapp/assets/consent.js`). Without it, they are only kept for the session. The pages must store data only through `FBStore`, defined in that file. If they start to store something new, update `webapp_source/pages/cookies.html` and increase `VERSION` in `consent.js`, so that visitors are asked again.
+
 ## Change the web application
 
 Edit the files in `webapp_source/` (or the annotation code and rules in `feature_annotation/`), never the HTML files in `webapp/`, then run:
