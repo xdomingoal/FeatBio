@@ -1,10 +1,10 @@
-# FeatBio
+# FEATBIO
 
 Pathway and feature enrichment for human metabolism, in the browser. FeatBio maps metabolites, genes and untargeted LC-MS features onto the genome-scale model Human-GEM, draws every pathway automatically, finds the hubs closest to the dysregulated features, and ranks the candidate features of each metabolite.
 
 The web application is static: HTML, CSS and JavaScript without libraries or a backend. User data never leaves the browser.
 
-## Structure
+## STRUCTURE
 
 ```
 modules/               Build the data file. Run on any computer, not on the server
@@ -20,7 +20,7 @@ webapp/                The web application: upload this folder to the server
   data/featbio-data.js              the whole database, the only file to replace in an update
 ```
 
-## Publish the web application
+## PUBLISH THE WEB APPLICATION
 
 Upload the **contents** of `webapp/` to any web server. Nothing has to be installed on it. `.htaccess` is optional: on Apache it makes browsers check for a new data file on every visit. On another server, set `Cache-Control: no-cache` for `data/featbio-data.js`, otherwise some visitors may see the old data for a while after an update.
 
@@ -30,7 +30,7 @@ To try it locally:
 python3 -m http.server 8765 --directory webapp
 ```
 
-## Update the database
+## UPDATE THE DATABASE
 
 Needs Python 3.9+, Node.js 18+ and internet access. The `modules/` folder works on its own, so it can be copied to another computer.
 
@@ -44,11 +44,11 @@ python3 "modules/FeatBio Data Update.py"
 
 The same Human-GEM release always gives the same database and maps.
 
-## Cookies and browser storage
+## COOKIES AND BROWSER STORAGE
 
 FeatBio sets no cookies. It can keep the last analysis, the user's marks and the display settings in the browser, so every page asks for permission first (`webapp/assets/consent.js`). Without it, they are only kept for the session. The pages must store data only through `FBStore`, defined in that file. If they start to store something new, update `webapp_source/pages/cookies.html` and increase `VERSION` in `consent.js`, so that visitors are asked again.
 
-## Change the web application
+## CHANGE THE WEB APPLICATION
 
 Edit the files in `webapp_source/` (or the annotation code and rules in `feature_annotation/`), never the HTML files in `webapp/`, then run:
 
@@ -63,7 +63,7 @@ python3 webapp_source/build_webapp.py
 | `feature_results.html` | `feature-enrichment-results.html` |
 | `pages/*.html` | Home, Tutorial, About, Cookies Policy |
 
-## How it works
+## HOW IT WORKS
 
 **Pathway maps.** 162 maps built from the 146 subsystems of Human-GEM. Transport, exchange, artificial and pool reactions are excluded. Small subsystems are merged into a related one (shared metabolites ≥ 60 %), those with more than 110 reactions are split into communities, and transport reactions between metabolites of a map are attached to it. Reactions between the same main metabolites are drawn as one edge.
 
@@ -82,12 +82,148 @@ python3 webapp_source/build_webapp.py
 
 **Command line.** `Rscript feature_annotation/feature_annotation.R <file>_processing.json` (needs R with `jsonlite` and `Matrix`) annotates the processing file downloaded in step 3. Its output opens in the results page.
 
-## Licence
+## CI/CD (GITHUB ACTIONS)
+
+Each time a new commit is pushed to the `ci-cd` branch, a GitHub Actions
+workflow is automatically triggered. This workflow builds and tests a new
+Docker image, publishes it to GitHub Container Registry (GHCR) and
+automatically deploys it to the IONOS VPS server.
+
+The workflow is defined in `.github/workflows/deploy.yml`.
+
+Required GitHub Actions secrets:
+
+- `VPS_HOST`
+- `VPS_USER`
+- `VPS_PASSWORD`
+
+## DEPLOYMENT (IONOS)
+
+This project is designed to be deployed on an IONOS VPS Server
+(212.227.57.94).
+
+The web application is served by Nginx inside a Docker container.
+A second Nginx instance on the VPS acts as a reverse proxy.
+
+### DEPLOYMENT STEPS
+
+1. SSH to VPS Server:
+
+```bash
+ssh root@212.227.57.94
+```
+
+2. Log in to GitHub Container Registry and pull the image:
+
+```bash
+docker login ghcr.io
+docker pull ghcr.io/xdomingoal/featbio:latest
+```
+
+3. Start the Docker container as a daemon:
+
+```bash
+docker run -d --name featbio_app \
+  --restart unless-stopped \
+  -p 127.0.0.1:10001:80 \
+  ghcr.io/xdomingoal/featbio:latest
+```
+
+4. Create the following Nginx configuration file:
+
+```text
+/etc/nginx/sites-available/featbio
+```
+
+Add the following configuration:
+
+```nginx
+server {
+    listen 80;
+    server_name featbio.metsyslab.com;
+
+    location / {
+        proxy_pass http://127.0.0.1:10001;
+
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+```
+
+5. Enable the configuration:
+
+```bash
+ln -s /etc/nginx/sites-available/featbio /etc/nginx/sites-enabled/featbio
+```
+
+6. Test the changes and reload the proxy server (Nginx):
+
+```bash
+nginx -t
+systemctl reload nginx
+```
+
+7. Configure the DNS A record for `featbio.metsyslab.com` to point
+to the VPS IP address.
+
+8. Configure HTTPS using Let's Encrypt:
+
+```bash
+certbot --nginx -d featbio.metsyslab.com
+```
+
+The Nginx reverse proxy configuration and HTTPS certificates only need
+to be configured during the initial deployment. Subsequent deployments
+are handled automatically by GitHub Actions.
+
+## LOCAL SETUP
+
+### A. Run locally with Docker
+
+1. Build the Docker image:
+
+```bash
+docker build -t featbio .
+```
+
+2. Start the Docker container:
+
+```bash
+docker run -d --name featbio_app -p 10001:80 featbio
+```
+
+3. Open the application:
+
+http://localhost:10001
+
+4. Stop and remove the container:
+
+```bash
+docker stop featbio_app
+docker rm featbio_app
+```
+
+### B. Run locally without Docker
+
+Start a local HTTP server:
+
+```bash
+python3 -m http.server 8765 --directory webapp
+```
+
+Open the application:
+
+http://localhost:8765
+
+## LICENCE
 
 © 2026 Universitat Rovira i Virgili. FeatBio is licensed under [Creative Commons Attribution-NonCommercial 4.0 International](https://creativecommons.org/licenses/by-nc/4.0/) (CC BY-NC 4.0): you may use, share and adapt it for non-commercial purposes, with credit to Universitat Rovira i Virgili and the authors, a link to the licence and an indication of the changes made. For commercial use, contact the authors. Full text: [LICENSE](LICENSE).
 
 This licence covers FeatBio's own code and content only. Third-party material keeps its own terms, in particular the Human-GEM data (CC BY 4.0), the Inter font (SIL OFL 1.1) and the institutional logos: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-## Funding
+## FUNDING
 
 This research has been funded by the project PID2024-159303OB-I00.
